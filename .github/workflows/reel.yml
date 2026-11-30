@@ -1,0 +1,124 @@
+name: Cricvana Reel
+
+on:
+  schedule:
+    - cron: "30 19 * * *"        # 1:00 AM IST: build the day's reel (night matches are finished by then)
+    - cron: "30 20,21,22 * * *"  # 2, 3, 4 AM IST: retries if the 1 AM build failed
+  workflow_dispatch:
+    inputs:
+      match_id:
+        description: "Cricbuzz match id (optional, forces this match)"
+        required: false
+        default: ""
+
+concurrency:
+  group: cricvana-reel
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 13503da76da43b33bafdadf26128f115
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: "8820031174"
+      MATCH_ID: ${{ github.event.inputs.match_id }}
+      PYTHONPATH: pipeline
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+
+      - name: Pick match
+        run: |
+          TODAY=$(TZ=Asia/Kolkata date +%F)
+          if [ -z "$MATCH_ID" ] && [ -f state/pending.json ] && [ "$(jq -r .date state/pending.json)" = "$TODAY" ]; then
+            mkdir -p build; echo built > build/skip; echo "today's reel already built"; exit 0
+          fi
+          python pipeline/fetch_match.py
+
+      - name: Check skip
+        id: gate
+        run: |
+          if [ -f build/skip ]; then echo "go=false" >> $GITHUB_OUTPUT; else echo "go=true" >> $GITHUB_OUTPUT; fi
+
+      - name: Commit schedule
+        if: steps.gate.outputs.go == 'false'
+        run: |
+          git config user.name "cricvana-bot"; git config user.email "bot@users.noreply.github.com"
+          date -u +%Y-%m-%dT%H:%MZ > state/heartbeat.txt   # keeps repo active so GitHub never pauses the schedule
+          git add state/schedule.json state/heartbeat.txt || true
+          git diff --cached --quiet || (git commit -m "schedule update" && git push) || true
+
+      - name: Write script (Groq + fact check)
+        if: steps.gate.outputs.go == 'true'
+        run: python pipeline/write_script.py
+
+      - name: Hindi voice-over
+        if: steps.gate.outputs.go == 'true'
+        run: python pipeline/voice.py
+
+      - name: Images, music, props
+        if: steps.gate.outputs.go == 'true'
+        run: python pipeline/prep_assets.py
+
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.go == 'true'
+        with: {node-version: "20", cache: npm, cache-dependency-path: video/package-lock.json}
+
+      - name: Render reel + thumbnail (Remotion)
+        if: steps.gate.outputs.go == 'true'
+        working-directory: video
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-color-emoji > /dev/null
+          npm ci --no-audit --no-fund
+          npx remotion still src/index.ts Thumb out/thumb.jpg --props=props.json --image-format=jpeg --jpeg-quality=92
+          npx remotion render src/index.ts Reel out/reel.mp4 --props=props.json --codec=h264 --crf=20 --audio-bitrate=192k --concurrency=4
+
+      - name: Quality check (blocks broken videos)
+        if: steps.gate.outputs.go == 'true'
+        run: python pipeline/qa.py
+
+      - name: Keep reel for the 7 AM delivery
+        if: steps.gate.outputs.go == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel
+          retention-days: 5
+          path: |
+            video/out/reel.mp4
+            video/out/thumb.jpg
+            build/script.json
+            build/match.json
+            build/used_images.json
+
+      - name: Remember (no repeats) + mark pending
+        if: steps.gate.outputs.go == 'true'
+        run: |
+          python pipeline/record.py
+          echo "{\"date\": \"$(TZ=Asia/Kolkata date +%F)\", \"run_id\": ${{ github.run_id }}, \"key\": \"$(jq -r .post_key build/match.json)\", \"sent\": false}" > state/pending.json
+          git config user.name "cricvana-bot"; git config user.email "bot@users.noreply.github.com"
+          git add state/
+          git commit -m "reel built: $(jq -r .post_key build/match.json)" && git pull --rebase && git push
+
+      - name: "On failure - retry next hour, skip this match after 2 tries"
+        if: failure() && steps.gate.outputs.go == 'true'
+        run: |
+          python - <<'PY'
+          import json, os
+          k = json.load(open("build/match.json"))["post_key"]
+          f = json.load(open("state/failed.json")) if os.path.exists("state/failed.json") else {}
+          f[k] = f.get(k, 0) + 1
+          json.dump(f, open("state/failed.json", "w"))
+          PY
+          git config user.name "cricvana-bot"; git config user.email "bot@users.noreply.github.com"
+          git add state/failed.json && git commit -m "build failed" && git pull --rebase && git push || true

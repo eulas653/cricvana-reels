@@ -1,0 +1,8 @@
+build/
+__pycache__/
+video/node_modules/
+video/out/
+video/public/voice/
+video/public/img/
+video/public/sfx/
+video/props.json
