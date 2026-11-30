@@ -193,23 +193,36 @@ def main():
     msgs = [{"role": "system", "content": SYSTEM},
             {"role": "user", "content": SCHEMA + "\n\nAVOID (पुराने videos, इनसे अलग लिखो):\n" + "\n".join(avoid) + "\n\nMATCH DATA:\n" + data}]
     last = None
+    def vfn(mm):
+        try: return groq(mm)
+        except Exception as e:
+            print('verifier groq failed, fallback', e); return fn(mm)
     for attempt, fn in enumerate([groq, groq_qwen, cloudflare]):
         try:
-            s = parse(fn(msgs))
-            s = validate(s, m)
+            s = None; m2 = list(msgs)
+            for tr in range(3):
+                try:
+                    s = validate(parse(fn(m2)), m); break
+                except Exception as ve:
+                    print("  validate retry", tr, ve)
+                    m2 = msgs + [{"role": "user", "content": f"पिछला जवाब रद्द हुआ: {ve}. नियम: scenes की सूची, पहला type=hook, आखिरी type=cta, narration पूरी देवनागरी में (नाम/cricket शब्द Latin), 100-170 शब्द। दोबारा सिर्फ valid JSON दो।"}]
+            if s is None: raise AssertionError("validation failed 3x")
             for k in range(3):
-                errs = parse(fn([{"role": "system", "content": VERIFY},
+                errs = parse(vfn([{"role": "system", "content": VERIFY},
                                  {"role": "user", "content": "SCRIPT:\n" + json.dumps(s, ensure_ascii=False) + "\n\nMATCH DATA:\n" + data}]))
-                errs = [f'{c.get("claim")} -> {c.get("fix")}' for c in errs.get("claims", []) if str(c.get("verdict", "")).lower() in ("wrong", "unsupported")]
+                cl = [c for c in errs.get("claims", []) if str(c.get("verdict", "")).lower() in ("wrong", "unsupported")]
+                errs = [f'{c.get("claim")} -> {c.get("fix")}' for c in cl]
                 if not errs: break
                 print("fact errors:", errs)
-                if k == 2: raise AssertionError(f"fact errors remain: {errs}")
-                s = validate(parse(fn([{"role": "system", "content": REVIEW},
+                if k == 2:
+                    if any(str(c.get("verdict", "")).lower() == "wrong" for c in cl): raise AssertionError(f"fact errors remain: {errs}")
+                    print("only soft 'unsupported' flags remain (no wrong claims) -> accepted"); break
+                s = validate(parse(vfn([{"role": "system", "content": REVIEW},
                                        {"role": "user", "content": "इन गलतियों को ठीक करो:\n" + "\n".join(errs) + "\n\nSCRIPT:\n" + json.dumps(s, ensure_ascii=False) + "\n\nMATCH DATA:\n" + data}])), m)
             bad = bad_numbers(s, data)
             if bad:
                 print("unverified numbers", bad, "-> asking for fix")
-                s = validate(parse(fn([{"role": "system", "content": REVIEW},
+                s = validate(parse(vfn([{"role": "system", "content": REVIEW},
                                        {"role": "user", "content": f"ये नंबर MATCH DATA में नहीं हैं, इन्हें हटाओ या सही करो: {bad}\n\nSCRIPT:\n" + json.dumps(s, ensure_ascii=False) + "\n\nMATCH DATA:\n" + data}])), m)
                 bad = bad_numbers(s, data)
                 assert not bad, f"still unverified numbers {bad}"

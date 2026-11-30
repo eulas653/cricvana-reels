@@ -11,7 +11,8 @@
 - build/script.json for 177218 made by Cloudflare fallback — needs a fact review before use (GitHub run will regenerate anyway).
 
 ## Pending (in order)
-1. Deploy: tar code to /workspace/work/deploy.tgz (exclude build, state, node_modules, video/out, video/public/voice|img|sfx, video/props.json; include video/public/sfxlib and .github/workflows/reel.yml + send.yml), browser session "cricvana-setup" uploads to https://github.com/eulas653/cricvana-reels/upload/main; deploy.yml extracts + commits. Note first deploy needs state/ (posted.json, history.json = []).
+0. DONE 2026-12-01 05:10 IST: deploy committed to GitHub; reel.yml+send.yml registered; secrets present (CLOUDFLARE_API_TOKEN, GH_PAT, GROQ_API_KEY, KAGGLE_API_TOKEN, TELEGRAM_BOT_TOKEN). Harmless 2nd deploy run fails (deploy.tgz gone).
+1. (DONE) Deploy: tar code to /workspace/work/deploy.tgz (exclude build, state, node_modules, video/out, video/public/voice|img|sfx, video/props.json; include video/public/sfxlib and .github/workflows/reel.yml + send.yml), browser session "cricvana-setup" uploads to https://github.com/eulas653/cricvana-reels/upload/main; deploy.yml extracts + commits. Note first deploy needs state/ (posted.json, history.json = []).
 2. Run "Cricvana Reel" workflow_dispatch with match_id=177218; check logs; when artifact ready run "Cricvana Send (7 AM)" workflow_dispatch — BUT send.yml gate requires pending.date == today; fine same day.
 3. If Actions render fails (Chrome deps), add `npx remotion browser ensure` and apt libs (libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64) in reel.yml.
 4. Tell user (Hinglish, short): test reel sent, daily system live (1 AM build, 7 AM Telegram, India only), photo credit in caption, photos from Cricbuzz match video thumbnails.
