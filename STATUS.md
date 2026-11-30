@@ -11,6 +11,7 @@
 - build/script.json for 177218 made by Cloudflare fallback — needs a fact review before use (GitHub run will regenerate anyway).
 
 ## Pending (in order)
+0b. 2026-12-01: first test run #1 failed at write_script (fact check). Patched write_script.py (retry w/ feedback, groq verifier). Redeploy (state excluded) then re-dispatch match_id=177218.
 0. DONE 2026-12-01 05:10 IST: deploy committed to GitHub; reel.yml+send.yml registered; secrets present (CLOUDFLARE_API_TOKEN, GH_PAT, GROQ_API_KEY, KAGGLE_API_TOKEN, TELEGRAM_BOT_TOKEN). Harmless 2nd deploy run fails (deploy.tgz gone).
 1. (DONE) Deploy: tar code to /workspace/work/deploy.tgz (exclude build, state, node_modules, video/out, video/public/voice|img|sfx, video/props.json; include video/public/sfxlib and .github/workflows/reel.yml + send.yml), browser session "cricvana-setup" uploads to https://github.com/eulas653/cricvana-reels/upload/main; deploy.yml extracts + commits. Note first deploy needs state/ (posted.json, history.json = []).
 2. Run "Cricvana Reel" workflow_dispatch with match_id=177218; check logs; when artifact ready run "Cricvana Send (7 AM)" workflow_dispatch — BUT send.yml gate requires pending.date == today; fine same day.
