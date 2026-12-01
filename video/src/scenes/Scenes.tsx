@@ -81,15 +81,21 @@ export const Scoreboard: React.FC<{s: Scene; m: MatchInfo; img: Imgs}> = ({s, m,
 };
 
 // ---------- PLAYER ----------
-export const Player: React.FC<{s: Scene; img: Imgs; accent: string; variant?: number}> = ({s, img, accent, variant = 0}) => {
+export const Player: React.FC<{s: Scene; img: Imgs; accent: string; variant?: number; i?: number}> = ({s, img, accent, variant = 0, i = 0}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const enter = spring({frame: f, fps, config: {damping: 14}});
   const tilt = interpolate(enter, [0, 1], [70, 0]) + Math.sin(f / 18) * 6;
   const src = s.player ? img.players[s.player] : undefined;
   const [num, rest] = (() => {const m = (s.stat || '').match(/^(\d+)(.*)$/); return m ? [parseInt(m[1]), m[2]] : [null, s.stat || ''];})();
+  const act = (s as any).img as string | undefined;
+  // this match's real photo of the player, full-bleed behind the card with a slow pan (motion style)
+  const panX = interpolate(f, [0, 150], i % 2 ? [-40, 40] : [40, -40], {extrapolateRight: 'clamp'});
   return (
     <AbsoluteFill style={{alignItems: 'center', paddingTop: 290}}>
+      {act ? <div style={{position: 'absolute', inset: 0, transform: `translateX(${panX}px)`}}>
+        <Photo src={act} tint={accent} crop style={{left: -60, right: -60, top: 0, height: 1920, opacity: 0.55, filter: 'blur(1px)'}} />
+      </div> : null}
       <div style={{perspective: 1400}}>
         <div style={{transform: `rotateY(${tilt}deg) scale(${enter})`, position: 'relative', width: 640, height: 640}}>
           {/* rotating neon rings */}

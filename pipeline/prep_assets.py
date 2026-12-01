@@ -96,6 +96,17 @@ def main():
             if k in files and k not in taken:
                 taken.add(k); used_now.append(files[k][1]["img"]); return files[k][0]
         return None
+    def take_player(player):
+        if not player: return None
+        sur = player.split()[-1].lower()
+        for k in files:
+            if k not in taken and sur in files[k][1]["caption"].lower():
+                taken.add(k); used_now.append(files[k][1]["img"]); return files[k][0]
+        return None
+    for sc in s["scenes"]:
+        if sc["type"] == "player":
+            r = take_player(sc.get("player"))
+            if r: sc["img"] = r
     for sc in s["scenes"]:
         if sc["type"] == "moment":
             sc["img"] = take(sc.get("photo"), sc.get("player")) or images["match"]

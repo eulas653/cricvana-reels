@@ -6,7 +6,39 @@ RATE = os.environ.get("TTS_RATE", "+10%")
 PITCH = os.environ.get("TTS_PITCH", "+0Hz")
 
 
+EL_KEY = os.environ.get("ELEVENLABS_API_KEY")
+EL_VOICE = os.environ.get("ELEVENLABS_VOICE_ID") or "pNInz6obpgDQGcFmaJgB"
+EL_MODEL = os.environ.get("ELEVENLABS_MODEL") or "eleven_multilingual_v2"
+
+
+def speak_eleven(text, path):
+    """Human-sounding voice via ElevenLabs, with character timings turned into word timings for captions."""
+    import base64, requests
+    r = requests.post(f"https://api.elevenlabs.io/v1/text-to-speech/{EL_VOICE}/with-timestamps?output_format=mp3_44100_128",
+                      headers={"xi-api-key": EL_KEY}, timeout=120,
+                      json={"text": text, "model_id": EL_MODEL, "language_code": "hi",
+                            "voice_settings": {"stability": 0.4, "similarity_boost": 0.8, "style": 0.35, "use_speaker_boost": True}})
+    r.raise_for_status()
+    j = r.json()
+    open(path, "wb").write(base64.b64decode(j["audio_base64"]))
+    a = j["alignment"]; words, cur, st, en = [], "", None, None
+    for ch, t0, t1 in zip(a["characters"], a["character_start_times_seconds"], a["character_end_times_seconds"]):
+        if ch.isspace():
+            if cur: words.append(dict(t=round(st, 3), d=round(en - st, 3), w=cur))
+            cur, st = "", None
+        else:
+            if st is None: st = t0
+            cur += ch; en = t1
+    if cur: words.append(dict(t=round(st, 3), d=round(en - st, 3), w=cur))
+    return words
+
+
 async def speak(text, path):
+    if EL_KEY:
+        try:
+            return speak_eleven(text, path)
+        except Exception as e:
+            print("elevenlabs failed, falling back to edge-tts:", e)
     c = edge_tts.Communicate(text, VOICE, rate=RATE, pitch=PITCH, boundary="WordBoundary")
     words = []
     with open(path, "wb") as f:

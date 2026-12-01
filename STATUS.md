@@ -11,6 +11,9 @@
 - build/script.json for 177218 made by Cloudflare fallback — needs a fact review before use (GitHub run will regenerate anyway).
 
 ## Pending (in order)
+ALL DONE 2026-12-01 05:35 IST: test reel 177218 built on Actions (run #3) + sent to Telegram. System live. Next real: NZ v India Test reel (ends Dec 1) built 1 AM Dec 2, sent 7 AM. Only monitor Actions; fix failures.
+
+0c. DONE: ffmpeg fix deployed (verified). Run #3 (46539593749, match 177218) started 5:15 IST; voice step passes. Next: check its result at github.com/eulas653/cricvana-reels/actions/runs/46539593749, then dispatch Cricvana Send (7 AM) workflow.
 0b. 2026-12-01: first test run #1 failed at write_script (fact check). Patched write_script.py (retry w/ feedback, groq verifier). Redeploy (state excluded) then re-dispatch match_id=177218.
 0. DONE 2026-12-01 05:10 IST: deploy committed to GitHub; reel.yml+send.yml registered; secrets present (CLOUDFLARE_API_TOKEN, GH_PAT, GROQ_API_KEY, KAGGLE_API_TOKEN, TELEGRAM_BOT_TOKEN). Harmless 2nd deploy run fails (deploy.tgz gone).
 1. (DONE) Deploy: tar code to /workspace/work/deploy.tgz (exclude build, state, node_modules, video/out, video/public/voice|img|sfx, video/props.json; include video/public/sfxlib and .github/workflows/reel.yml + send.yml), browser session "cricvana-setup" uploads to https://github.com/eulas653/cricvana-reels/upload/main; deploy.yml extracts + commits. Note first deploy needs state/ (posted.json, history.json = []).

@@ -70,7 +70,7 @@ const SceneView: React.FC<{s: Scene; p: ReelProps; i: number}> = ({s, p, i}) => 
   switch (s.type) {
     case 'hook': body = <Hook s={s} img={p.images} />; break;
     case 'scoreboard': body = <Scoreboard s={s} m={p.match} img={p.images} />; break;
-    case 'player': body = <Player s={s} img={p.images} accent={i % 2 ? C.lime : C.gold} variant={p.variant || 0} />; break;
+    case 'player': body = <Player s={s} img={p.images} i={i} accent={i % 2 ? C.lime : C.gold} variant={p.variant || 0} />; break;
     case 'moment': body = <Moment s={s} img={p.images} accent={[C.gold, C.cyan, C.pink][i % 3]} variant={(p.variant || 0) + i} />; break;
     case 'stats': body = <Stats s={s} accent={accent} />; break;
     case 'twist': body = <Twist s={s} />; break;
@@ -82,7 +82,7 @@ const SceneView: React.FC<{s: Scene; p: ReelProps; i: number}> = ({s, p, i}) => 
       <div style={{position: 'absolute', inset: 0, filter: `hue-rotate(${p.hue || 0}deg)`}}><Background accent={accent} /></div>
       <AbsoluteFill style={{transform: `scale(${enter * punch * drift}) rotate(${sway}deg)`}}>{body}</AbsoluteFill>
       <LightLeak i={i} />
-      <Captions words={words} style={p.captionStyle || 0} accent={[C.lime, C.gold, C.cyan][(p.captionStyle || 0) % 3]} />
+      <Captions sceneType={s.type} words={words} style={p.captionStyle || 0} accent={[C.lime, C.gold, C.cyan][(p.captionStyle || 0) % 3]} />
       <Audio src={staticFile(p.timeline[i].file)} />
       {whoosh && i > 0 ? <Audio src={staticFile(whoosh)} volume={0.45} /> : null}
       {hit && ['twist', 'hook', 'moment'].includes(s.type) ? <Sequence from={2}><Audio src={staticFile(hit)} volume={0.5} /></Sequence> : null}
