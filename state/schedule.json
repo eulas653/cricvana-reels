@@ -1,18 +1,18 @@
 [
  {
-  "id": 161296,
-  "match": "New Zealand vs India",
-  "desc": "2nd Test",
-  "format": "TEST",
-  "start_ist": "2026-11-27 03:30",
-  "state": "In Progress"
+  "id": 147972,
+  "match": "South Africa vs Bangladesh",
+  "desc": "1st ODI",
+  "format": "ODI",
+  "start_ist": "2026-12-01 13:30",
+  "state": "Preview"
  },
  {
-  "id": 175323,
-  "match": "Abu Dhabi Knight Riders vs MI Emirates",
-  "desc": "13th Match",
+  "id": 175330,
+  "match": "Sharjah Warriorz vs Gulf Giants",
+  "desc": "14th Match",
   "format": "T20",
-  "start_ist": "2026-11-30 20:00",
+  "start_ist": "2026-12-01 20:00",
   "state": "Preview"
  }
 ]
