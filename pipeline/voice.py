@@ -33,12 +33,23 @@ def speak_eleven(text, path):
     return words
 
 
+def eleven_credits_left():
+    import requests
+    try:
+        j = requests.get("https://api.elevenlabs.io/v1/user/subscription", headers={"xi-api-key": EL_KEY}, timeout=20).json()
+        return j["character_limit"] - j["character_count"]
+    except Exception as e:
+        print("credit check failed:", e); return 0
+
+
 async def speak(text, path):
     if EL_KEY:
         try:
             return speak_eleven(text, path)
         except Exception as e:
             print("elevenlabs failed, falling back to edge-tts:", e)
+    from omni import overs_spoken
+    text = overs_spoken(text)
     c = edge_tts.Communicate(text, VOICE, rate=RATE, pitch=PITCH, boundary="WordBoundary")
     words = []
     with open(path, "wb") as f:
@@ -57,9 +68,38 @@ def duration(path):
 
 
 async def main():
+    global EL_KEY
     s = json.load(open("build/script.json"))
+    if EL_KEY:
+        need = sum(len(sc["narration"]) for sc in s["scenes"]) + 100
+        left = eleven_credits_left()
+        print(f"elevenlabs credits left {left}, reel needs {need}")
+        if left < need:   # never run out mid-reel: whole reel falls back to edge-tts so the voice stays consistent
+            print("not enough ElevenLabs credits, using edge-tts for this reel"); EL_KEY = None
     os.makedirs("video/public/voice", exist_ok=True)
     timeline = []
+    # 1) cloned narrator (OmniVoice). Whole reel or nothing, so the voice never switches mid-video.
+    if os.environ.get("NARRATOR", "omni") == "omni" and os.path.exists("voice/NARRATOR_VOICE_ref.wav"):
+        try:
+            import time
+            from omni import speak_omni
+            t0 = time.time()
+            for i, sc in enumerate(s["scenes"]):
+                if time.time() - t0 > 100 * 60: raise RuntimeError("narrator too slow, over 100 min")
+                p = f"video/public/voice/s{i}.mp3"
+                for attempt in range(2):
+                    try:
+                        words = speak_omni(sc["narration"], p); break
+                    except Exception as e:
+                        print("omnivoice retry", i, e)
+                        if attempt == 1: raise
+                timeline.append(dict(file=f"voice/s{i}.mp3", dur=duration(p), words=words))
+                print(f"scene {i} {sc['type']}: {timeline[-1]['dur']:.1f}s (narrator)")
+        except Exception as e:
+            print("OmniVoice failed, falling back to edge-tts for the whole reel:", e); timeline = []
+    if timeline:
+        json.dump(timeline, open("build/timeline.json", "w"), ensure_ascii=False)
+        print("total voice", round(sum(t["dur"] for t in timeline), 1), "s"); return
     for i, sc in enumerate(s["scenes"]):
         p = f"video/public/voice/s{i}.mp3"
         for attempt in range(3):

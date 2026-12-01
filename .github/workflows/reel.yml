@@ -22,7 +22,7 @@ permissions:
 jobs:
   reel:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 200
     env:
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -68,8 +68,23 @@ jobs:
         if: steps.gate.outputs.go == 'true'
         run: python pipeline/write_script.py
 
-      - name: Hindi voice-over
+      - name: Cache narrator model
         if: steps.gate.outputs.go == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: omnivoice-k2-fsa-v1
+
+      - name: Install narrator voice (OmniVoice, CPU)
+        if: steps.gate.outputs.go == 'true'
+        continue-on-error: true   # if this fails, voice.py falls back to edge-tts
+        run: |
+          pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q omnivoice==0.2.1 soundfile
+
+      - name: Hindi voice-over (cloned narrator, edge-tts fallback)
+        if: steps.gate.outputs.go == 'true'
+        timeout-minutes: 130
         run: python pipeline/voice.py
 
       - name: Images, music, props
@@ -87,11 +102,16 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-color-emoji > /dev/null
           npm ci --no-audit --no-fund
           npx remotion still src/index.ts Thumb out/thumb.jpg --props=props.json --image-format=jpeg --jpeg-quality=92
-          npx remotion render src/index.ts Reel out/reel.mp4 --props=props.json --codec=h264 --crf=20 --audio-bitrate=192k --concurrency=4
+          npx remotion render src/index.ts Reel out/reel.mp4 --props=props.json --codec=h264 --crf=16 --x264-preset=slow --jpeg-quality=100 --audio-bitrate=192k --concurrency=4
 
       - name: Quality check (blocks broken videos)
         if: steps.gate.outputs.go == 'true'
         run: python pipeline/qa.py
+
+      - name: QA contact sheet (overlap check)
+        if: steps.gate.outputs.go == 'true'
+        continue-on-error: true
+        run: python pipeline/contact_sheet.py
 
       - name: Keep reel for the 7 AM delivery
         if: steps.gate.outputs.go == 'true'
@@ -112,7 +132,7 @@ jobs:
           python pipeline/record.py
           echo "{\"date\": \"$(TZ=Asia/Kolkata date +%F)\", \"run_id\": ${{ github.run_id }}, \"key\": \"$(jq -r .post_key build/match.json)\", \"sent\": false}" > state/pending.json
           git config user.name "cricvana-bot"; git config user.email "bot@users.noreply.github.com"
-          git add state/
+          git add state/ qa/contact.jpg || git add state/
           git commit -m "reel built: $(jq -r .post_key build/match.json)" && git pull --rebase && git push
 
       - name: "On failure - retry next hour, skip this match after 2 tries"
@@ -127,3 +147,11 @@ jobs:
           PY
           git config user.name "cricvana-bot"; git config user.email "bot@users.noreply.github.com"
           git add state/failed.json && git commit -m "build failed" && git pull --rebase && git push || true
+
+      - name: "Alert user on Telegram if anything failed"
+        if: failure()
+        run: |
+          RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          MSG="⚠️ Cricvana: aaj ki reel banane mein dikkat aayi (step fail). Agle ghante dobara try hoga. Log: $RUN_URL"
+          curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text=${MSG}" || true

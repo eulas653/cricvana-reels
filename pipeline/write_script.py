@@ -15,19 +15,21 @@ SYSTEM = """तुम "Cricvana" के head writer हो: एक असली 
 over "16.4" का मतलब 17वाँ over, wicket गिरने का समय; partnership का "started at" स्कोर data से ही लो।
 
 कहानी का ढाँचा:
-1) hook: 8-14 शब्द, पहले 2 सेकंड में रोक दे — एक असली चौंकाने वाला data-point + tension. अच्छे hook के अंदाज़ (कॉपी मत करना, सिर्फ स्टाइल): "119 रन ठोके, फिर भी हार गए... आखिर ग़लती किसकी थी?" / "4 ओवर, 3 wicket, और पूरा मैच पलट गया — देखिए कैसे।" घिसी लाइनें ("क्या आप विश्वास करेंगे", "धूम मचाई") नहीं।
-2) key moments पर फोकस: मैच के सभी अहम पल पूरे cover करो (4-6 पल, क्रम से) जिनसे मैच बना और पलटा (कौन सा over, कौन सा wicket, कौन सी partnership), situation के साथ (कितने रन चाहिए थे, स्कोर क्या था)।
+1) ⭐ hook सबसे तगड़ा: 8-14 शब्द, पहले 1.5 सेकंड में scroll रोक दे — शुरुआत सीधे सबसे चौंकाने वाले नंबर/पल से (कोई "नमस्ते", "आज बात करेंगे" नहीं), एक खुला सवाल या विरोधाभास छोड़ो जिसका जवाब reel के अंत तक मिले (open loop), ताकि लोग रुके रहें; पहले 2 सेकंड में रोक दे — एक असली चौंकाने वाला data-point + tension. अच्छे hook के अंदाज़ (कॉपी मत करना, सिर्फ स्टाइल): "119 रन ठोके, फिर भी हार गए... आखिर ग़लती किसकी थी?" / "4 ओवर, 3 wicket, और पूरा मैच पलट गया — देखिए कैसे।" घिसी लाइनें ("क्या आप विश्वास करेंगे", "धूम मचाई") नहीं।
+2) key moments पर फोकस: मैच के सभी अहम पल पूरे cover करो (6-8 पल, क्रम से) जिनसे मैच बना और पलटा (कौन सा over, कौन सा wicket, कौन सी partnership), situation के साथ (कितने रन चाहिए थे, स्कोर क्या था)।
 3) twist: data से निकली ऐसी बात जो ज़्यादातर लोगों ने नोटिस नहीं की।
-4) cta: एक तीखा सवाल कमेंट के लिए + Cricvana फॉलो।
-लंबाई fix नहीं: कहानी जितनी चाहिए उतनी, आमतौर पर 100-170 शब्द। हर scene 12-28 शब्द। scenes के बीच बात जुड़ी रहे (एक कहानी की तरह), अलग-अलग टुकड़े नहीं।
+4) ⭐ cta (आखिरी scene, हमेशा): ऐसा तीखा सवाल जिसका जवाब देने का मन करे — दो खिलाड़ियों/फैसलों में से एक चुनना (जैसे "Kohli या Gill, असली हीरो कौन? कमेंट में बताओ!"), फिर "ऐसे ही analysis के लिए Cricvana को फॉलो करो।" question field में वही सवाल छोटा करके (screen पर बड़ा दिखेगा)।
+लंबाई: पूरा analysis, 230-320 शब्द (लगभग 1.5-2 मिनट) — दोनों पारियों की कहानी, turning points, कौन सा फैसला/ओवर भारी पड़ा, खिलाड़ियों का असर, और आगे series पर क्या मतलब। हर scene 12-28 शब्द। scenes के बीच बात जुड़ी रहे (एक कहानी की तरह), अलग-अलग टुकड़े नहीं।
+overs हमेशा "44.3 ओवर" लिखो (narrator इसे "44 ओवर 3 गेंद" बोलेगा), economy/run rate के साथ "ओवर" शब्द मत जोड़ो। भाषा commentator जैसी: "दशमलव", "पॉइंट" जैसे गणित वाले शब्द narration में मत लिखो।
+⭐ Narration TV commentator जैसी (voice इसी से बनती है): छोटे-छोटे बोलने वाले वाक्य (6-14 शब्द), हर वाक्य के बाद पूर्ण विराम "।", ज़ोर वाली जगह "!" और सस्पेंस पर "..."; लंबे जोड़-तोड़ वाले वाक्य और कोष्ठक () नहीं; हर scene की narration पिछली से जुड़ कर बहे (जैसे "और फिर...", "लेकिन असली कहानी तो यहाँ से शुरू हुई।"); बोलचाल की हिंदी, किताबी शब्द नहीं; abbreviation बोलने लायक लिखो (PotM नहीं, "प्लेयर ऑफ द मैच")।
 लिखने के बाद खुद दोबारा पढ़ो: हर नंबर/नाम data से मिलाओ, AVOID list जैसा कुछ न दोहराओ, भाषा इंसानी रखो।
 सिर्फ valid JSON लौटाओ।"""
 
 SCHEMA = """JSON:
 {
  "title": "Facebook title, Hinglish (Roman), 45-70 अक्षर, 1-2 emoji, curiosity वाला, clickbait झूठ नहीं",
- "description": "3-5 लाइन Hinglish (Roman) description + आखिर में कमेंट वाला सवाल",
- "hashtags": ["#Cricvana", "... 12-15 relevant hashtags"],
+ "description": "Facebook post caption, Hinglish (Roman script), 450-650 अक्षर, तीन हिस्से खाली लाइन से अलग: (1) पहली लाइन तगड़ा hook — मैच का सबसे बड़ा पल, नाम + नंबर, 1 emoji (🔥/😱) ; (2) 2-4 वाक्य की कहानी — किसने कितने रन/विकेट (गेंदों के साथ), कौन सा पल पलटा, नतीजा कितने रन/विकेट से, series/ranking पर असर अगर data में हो ; (3) आखिरी लाइन comment का सवाल दो खिलाड़ियों/पलों के बीच choice वाला + 👇. नाम सही spelling में (searchable), हर नंबर data से, कोई झूठ/clickbait नहीं, hashtags इसमें मत डालो",
+ "hashtags": ["सिर्फ 3-4 hashtags, सबसे ज़्यादा search/reach वाले: 1) #Cricvana 2) मैच टैग जैसे #INDvNZ 3) इस मैच का सबसे चर्चित खिलाड़ी (#ViratKohli जैसे) 4) बड़ा टैग #Cricket या #TeamIndia — generic spam (#viral #trending #fyp) नहीं"],
  "thumb": {"top": "छोटी लाइन 2-5 शब्द (हिंदी)", "big": "सबसे बड़ा टेक्स्ट 1-3 शब्द, नंबर हो तो बेहतर", "player": "players में से exact नाम"},
  "scenes": [
   {"type":"hook","narration":"...","headline":"2-4 शब्द","sub":"2-5 शब्द"},
@@ -39,9 +41,9 @@ SCHEMA = """JSON:
   {"type":"cta","narration":"...","headline":"2-4 शब्द","question":"कमेंट सवाल"}
  ]
 }
-scenes 8-12: पहला hook, आखिरी cta, cta से पहले twist। "moment" scenes 4-6 रखो, मैच के क्रम में, ताकि पूरा मैच cover हो (हर moment अलग पल, अलग photo)। bars में सिर्फ data के नंबर, 2-4 bars, एक ही तरह की चीज़ (सब runs या सब wickets)।"""
+scenes 13-17: पहला hook, आखिरी cta, cta से पहले twist। "moment" scenes 6-8 रखो, 2 player scenes, 1-2 stats scenes, मैच के क्रम में, ताकि पूरा मैच cover हो (हर moment अलग पल, अलग photo)। bars में सिर्फ data के नंबर, 2-4 bars, एक ही तरह की चीज़ (सब runs या सब wickets)।"""
 
-VERIFY = """तुम एक सख्त cricket fact-checker हो। SCRIPT की हर narration, headline, stat, bar, title, thumb की हर factual बात (नंबर, नाम, over, स्कोर, किसने क्या किया, नतीजा) को MATCH DATA से मिलाओ।
+VERIFY = """तुम एक सख्त cricket fact-checker हो। SCRIPT की हर narration, headline, stat, bar, title, description, thumb की हर factual बात (नंबर, नाम, over, स्कोर, किसने क्या किया, नतीजा) को MATCH DATA से मिलाओ।
 ध्यान: partnership किस wicket के लिए थी, स्कोर उस समय क्या था, किस टीम ने रन बनाए/दिए — इन्हें बहुत ध्यान से जाँचो।
 JSON लौटाओ: {"claims": [{"claim": "script की बात", "verdict": "correct" या "wrong" या "unsupported", "fix": "wrong/unsupported हो तो data से सही बात, वरना खाली"}]}
 "unsupported" = data में उसका कोई सबूत नहीं (जैसे "टीम बिखर गई" जैसी राय ठीक है अगर wickets data से मेल खाती है)। सिर्फ factual बातें जाँचो, राय/भावना नहीं।"""
@@ -170,7 +172,7 @@ def validate(s, m):
     s = fix_mixed_script(s, m)
     names = [p["name"] for p in m["players"]]
     sc = s["scenes"]
-    assert 5 <= len(sc) <= 13 and sc[0]["type"] == "hook" and sc[-1]["type"] == "cta", "bad scene order"
+    assert 10 <= len(sc) <= 18 and sc[0]["type"] == "hook" and sc[-1]["type"] == "cta", "bad scene order"
     for x in sc:
         assert x.get("narration"), "empty narration"
         if x.get("player") and x["player"] not in names:
@@ -178,7 +180,7 @@ def validate(s, m):
             x["player"] = next((n for n in names if sur in n), "" if x["type"] == "moment" else names[0])
     assert len(sc[0]["narration"].split()) <= 24, "hook too long"
     words = sum(len(x["narration"].split()) for x in sc)
-    assert 80 <= words <= 220, f"narration words {words}"
+    assert 200 <= words <= 360, f"narration words {words}"
     assert devanagari_ok(s), "narration must be in Devanagari"
     s.setdefault("thumb", {}).setdefault("big", sc[0].get("headline", ""))
     if s["thumb"].get("player") not in names: s["thumb"]["player"] = names[0]

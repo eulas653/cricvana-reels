@@ -18,7 +18,7 @@ else:
     dur = float(info.get("format", {}).get("duration", 0))
     types = [s["codec_type"] for s in info.get("streams", [])]
     vs = next((s for s in info["streams"] if s["codec_type"] == "video"), {})
-    if not 20 <= dur <= 180: errs.append(f"duration {dur:.1f}s out of range")
+    if not 20 <= dur <= 200: errs.append(f"duration {dur:.1f}s out of range")
     if "audio" not in types: errs.append("no audio")
     if (vs.get("width"), vs.get("height")) != (1080, 1920): errs.append(f"size {vs.get('width')}x{vs.get('height')}")
     # audio loudness

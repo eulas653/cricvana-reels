@@ -66,6 +66,20 @@ def synth():
     write_wav(f"{PUB}/sfx/music.wav", out)
 
 
+def innings_props(i):
+    """Innings for the video: totals + top 3 batters, top 2 bowlers, fall of wickets (all straight from Cricbuzz data)."""
+    out = {k: i[k] for k in ["team", "short", "runs", "wickets", "overs"]}
+    try:
+        bat = sorted([b for b in i.get("batting", []) if isinstance(b.get("runs"), (int, float))], key=lambda b: (-b["runs"], b.get("balls", 0)))[:3]
+        out["batting"] = [{"name": b["name"], "runs": int(b["runs"]), "balls": int(b.get("balls", 0))} for b in bat]
+        bowl = sorted([b for b in i.get("bowling", []) if isinstance(b.get("wickets"), (int, float))], key=lambda b: (-b["wickets"], b.get("runs", 0)))[:2]
+        out["bowling"] = [{"name": b["name"], "overs": b.get("overs", 0), "runs": int(b.get("runs", 0)), "wickets": int(b["wickets"])} for b in bowl]
+        out["fow"] = [{"over": float(w["over"]), "score": int(w["score"])} for w in i.get("fall_of_wickets", []) if w.get("over") is not None and w.get("score") is not None]
+    except Exception as e:  # never block a reel on the extra graphics data
+        print("innings extras skipped:", e)
+    return out
+
+
 def main():
     m = json.load(open("build/match.json")); s = json.load(open("build/script.json")); tl = json.load(open("build/timeline.json"))
     images = {"players": {}, "flags": {}}
@@ -117,11 +131,11 @@ def main():
     synth()
     n = len(hist)
     props = dict(match={k: m[k] for k in ["team1", "team2", "team1_short", "team2_short", "desc", "series", "status", "venue", "format"]} |
-                 {"innings": [{k: i[k] for k in ["team", "short", "runs", "wickets", "overs"]} for i in m["innings"]]},
+                 {"innings": [innings_props(i) for i in m["innings"]]},
                  scenes=s["scenes"], timeline=tl, images=images, music="sfx/music.wav",
                  sfx={"whoosh": ["sfxlib/m1491.mp3", "sfxlib/m1490.mp3", "sfxlib/m1714.mp3", "sfx/whoosh.wav"][n % 4:] + ["sfxlib/m1491.mp3", "sfxlib/m1490.mp3"],
                       "hit": ["sfxlib/m2182.mp3", "sfxlib/m2198.mp3"], "tick": "sfxlib/m1119.mp3", "glitch": "sfxlib/m2596.mp3"},
-                 hue=[0, 35, 160, 300, 200][n % 5], variant=n % 3, captionStyle=(n + 1) % 3, thumb=s.get("thumb", {}))
+                 hue=[0, 35, 160, 300, 200][n % 5], variant=n % 3, grade=(n // 3) % 4, captionStyle=(n + 1) % 3, thumb=s.get("thumb", {}))
     json.dump(props, open("video/props.json", "w"), ensure_ascii=False)
     print("props ready:", len(images["players"]), "player photos, match img:", bool(images["match"]))
 

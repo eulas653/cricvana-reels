@@ -31,6 +31,10 @@ def main():
             print("daily cap reached"); open("build/skip", "w").write("cap"); return
         # runs at ~1 AM IST: pick the best men's match that finished in the last 30 h (night matches included)
         mi = pick_match(set(map(str, posted)), max_age_h=30, fallback=False, india_only=True)
+        if not mi:  # never skip a day: biggest recent senior men's match
+            mi = pick_match(set(map(str, posted)), max_age_h=36, fallback=False, india_only=False)
+        if not mi:
+            mi = pick_match(set(map(str, posted)), max_age_h=48, fallback=True, india_only=False)
     if not mi:
         print("NO_NEW_MATCH"); open("build/skip", "w").write("none"); return
     b = match_bundle(mi)
