@@ -1,10 +1,13 @@
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame, interpolate, random} from 'remotion';
 import {C} from '../theme';
+import {OrbsBackground} from './Craft';
 
 // Neon perspective grid floor + drifting particles + light sweeps: the "3D arena" look.
-export const Background: React.FC<{accent: string}> = ({accent}) => {
+// theme 0: neon arena grid (original); theme 1 (odd grade): 'studio depth' glossy orbs + twisting particle grid (2 Dec 2026)
+export const Background: React.FC<{accent: string; theme?: number}> = ({accent, theme = 0}) => {
   const f = useCurrentFrame();
+  if (theme % 2 === 1) return <OrbsBackground accent={accent} />;
   const gridShift = (f * 6) % 120;
   const particles = new Array(46).fill(0).map((_, i) => {
     const x = random(`x${i}`) * 1080;

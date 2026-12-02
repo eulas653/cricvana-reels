@@ -99,11 +99,16 @@ def compact(m):
 
 
 def _groq(model, messages):
-    for _ in range(6):
+    for _ in range(8):
         r = requests.post("https://api.groq.com/openai/v1/chat/completions",
                           headers={"Authorization": f'Bearer {os.environ["GROQ_API_KEY"]}'},
                           json={"model": model, "messages": messages,
                                 "temperature": 0.8, "response_format": {"type": "json_object"}}, timeout=180)
+        if r.status_code == 400:
+            print(model, "400:", r.text[:200])
+            r = requests.post("https://api.groq.com/openai/v1/chat/completions",
+                              headers={"Authorization": f'Bearer {os.environ["GROQ_API_KEY"]}'},
+                              json={"model": model, "messages": messages, "temperature": 0.7}, timeout=180)
         if r.status_code != 429: break
         wait = float(r.headers.get("retry-after", 30)); print(model, "429, retry-after", wait)
         if wait > 150: raise RuntimeError(f"{model} daily limit reached")
@@ -207,12 +212,12 @@ def main():
                     s = validate(parse(fn(m2)), m); break
                 except Exception as ve:
                     print("  validate retry", tr, ve)
-                    m2 = msgs + [{"role": "user", "content": f"पिछला जवाब रद्द हुआ: {ve}. नियम: scenes की सूची, पहला type=hook, आखिरी type=cta, narration पूरी देवनागरी में (नाम/cricket शब्द Latin), 100-170 शब्द। दोबारा सिर्फ valid JSON दो।"}]
+                    m2 = msgs + [{"role": "user", "content": f"पिछला जवाब रद्द हुआ: {ve}. नियम: scenes की सूची, पहला type=hook, आखिरी type=cta, पूरी narration देवनागरी में (नाम/cricket शब्द Latin), सभी scenes की narration मिलाकर कुल 230-320 शब्द (13-17 scenes, हर scene 12-28 शब्द; पहली बार से लंबा लिखो अगर कम पड़ा), JSON के top level पर \"scenes\" key। दोबारा सिर्फ valid JSON दो।"}]
             if s is None: raise AssertionError("validation failed 3x")
             for k in range(3):
                 errs = parse(vfn([{"role": "system", "content": VERIFY},
                                  {"role": "user", "content": "SCRIPT:\n" + json.dumps(s, ensure_ascii=False) + "\n\nMATCH DATA:\n" + data}]))
-                cl = [c for c in errs.get("claims", []) if str(c.get("verdict", "")).lower() in ("wrong", "unsupported")]
+                cl = [c for c in errs.get("claims", []) if isinstance(c, dict) and str(c.get("verdict", "")).lower() in ("wrong", "unsupported")]
                 errs = [f'{c.get("claim")} -> {c.get("fix")}' for c in cl]
                 if not errs: break
                 print("fact errors:", errs)

@@ -77,6 +77,18 @@ def innings_props(i):
         out["fow"] = [{"over": float(w["over"]), "score": int(w["score"])} for w in i.get("fall_of_wickets", []) if w.get("over") is not None and w.get("score") is not None]
     except Exception as e:  # never block a reel on the extra graphics data
         print("innings extras skipped:", e)
+    try:  # 2 Dec 2026: runs-source donut (4s/6s/extras) + partnership ladder; only when the data is complete and adds up
+        allbat = i.get("batting", [])
+        if allbat and all(isinstance(b.get("fours"), int) and isinstance(b.get("sixes"), int) for b in allbat) and isinstance(i.get("extras"), int):
+            fours, sixes = sum(b["fours"] for b in allbat), sum(b["sixes"] for b in allbat)
+            if 0 <= i["runs"] - 4 * fours - 6 * sixes - i["extras"]:
+                out.update(fours=fours, sixes=sixes, extras=int(i["extras"]))
+        ps = [{"wicket": int(p["wicket"]), "runs": int(p["runs"]), "balls": int(p.get("balls", 0)), "pair": str(p.get("pair", ""))}
+              for p in i.get("partnerships", []) if isinstance(p.get("runs"), int) and isinstance(p.get("wicket"), int)]
+        if len(ps) >= 3 and sum(p["runs"] for p in ps) <= i["runs"]:
+            out["partnerships"] = ps[:10]
+    except Exception as e:
+        print("donut/ladder data skipped:", e)
     return out
 
 

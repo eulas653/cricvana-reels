@@ -28,6 +28,10 @@ Status: [x] = repo me hai, [ ] = banana hai (11 AM task roz jitni ho sake utni b
 - [x] Partnership bar fill — `PartnershipBars`: 10/25-run segments light up + counter. Kahan: stats scene jiske title/label me साझेदारी/partnership/stand ho.
 - [x] VS / head-to-head split card — `VsCard`: diagonal split, flag/face agar label team/player se match kare, VS badge spin + light sweep, aage wale par ▲. Kahan: stats scene with exactly 2 values (even variant+index).
 - [x] Column chart — `ColumnChart`: 3-4 values vertical bars spring se. Kahan: stats with 3-4 values (odd variant+index). (Asli Manhattan nahi — uske liye over-by-over data chahiye.)
+- [x] Runs-source donut — `RunsDonut` (scenes/Data2.tsx): har innings ke runs: चौके/छक्के/दौड़कर/एक्स्ट्रा, trim-path segment draw-on + counter + burst. Data check: 4s*4+6s*6+extras ≤ total, warna skip. Kahan: scoreboard scene (looks rotation).
+- [x] Chase meter / required ring — `ChaseMeter`: 2nd innings runs vs target (inn1+1) radial gauge + ticks + counter, jeet par gold burst. Sirf limited-overs, aur result text se exact reconcile (DLS/tie/no-result skip). Kahan: scoreboard scene (looks rotation).
+- [x] Partnership ladder — `PartnershipLadder`: innings ki saari partnerships (1st-10th) bars, narration wali highlight gold + light sweep + pair name. Sirf jab scene ka number us innings ki asli partnership ho. Kahan: partnership stats scene (odd variant; even = purana PartnershipBars).
+- Scoreboard looks ab data ke hisaab se list: classic / scroll / worm / donut / chase → `(variant+grade) % looks` (har reel alag).
 - [ ] Over-by-over Manhattan bars (needs per-over runs from Cricbuzz overs API)  - [ ] Wagon wheel lines (needs shot data)
 - [ ] Live score bug / lower third  - [ ] Required-rate meter / win-probability swing  - [ ] Ball-by-ball timeline of final over (needs commentary data)
 
@@ -41,7 +45,12 @@ Status: [x] = repo me hai, [ ] = banana hai (11 AM task roz jitni ho sake utni b
 - [x] Parallax depth — bg action photo (slow pan) + 3D card + `ForegroundBokeh` (fast). Kahan: player scenes with action photo. [ ] photo cut-out layers (needs segmentation).
 - [x] Shape/line reveal — `Brackets` corner draw-on. Kahan: har moment photo frame.
 - [x] Color grade per theme — `GRADES` (4 CSS grades) via `grade` prop = (n//3)%4, variant = n%3 → 12 alag combos.
-- [ ] Particle swarm / morph  - [ ] Speed ramp on key photo  - [ ] Score bug lower third
+- [x] Speed ramp on key photo — `rampScale` (fx/Craft.tsx): fast push-in 1.5→1.12 phir slow creep. Kahan: hook photo (har reel), wicket moments.
+- [x] Radial burst lines (trim-path) — `BurstLines`. Kahan: player stat number land, donut total, chase complete.
+- [x] Marching dashed frame — `DashFrame` (draw-on phir dashes ghoomte). Kahan: CTA question box (odd variant+grade).
+- [x] Range-selector text reveal — `RangeReveal`: shabd mask ke neeche se uthte, blur→sharp, tracking tight hoti (Devanagari kabhi letter-split nahi). Kahan: CTA headline (odd), chase meter result line.
+- [x] New background theme "studio depth" — `OrbsBackground`: glossy orbs wiggle drift + twisting particle grid + vignette. Kahan: odd `grade` reels (even = purana neon grid arena).
+- [ ] Particle swarm / morph  - [ ] Score bug lower third
 
 ## Auto-choice map (scene → style)
 hook → zoom-punch + (glitch neon | kinetic | mask reveal) by variant · moment → wipe + brackets + light sweep; wicket → shake + slice glitch · player → whip-pan + parallax + 3D card + (neon | split letters) · stats → partnership bars | VS card | column chart | bars (data se) · scoreboard → classic | scorecard scroll | worm · twist → wiggle shake + (neon | kinetic) · cta → follow pulse.

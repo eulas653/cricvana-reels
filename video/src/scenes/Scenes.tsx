@@ -4,6 +4,8 @@ import {C, glow, TEKO, NOTO, ORB} from '../theme';
 import {NeonText, CountUp, Glitch, usePop} from '../fx/Neon';
 import {KineticText, MaskReveal, SplitLetters, LightSweep, Brackets, ForegroundBokeh, GRADES, GradeCtx, isWicket, useShake, SliceGlitch} from '../fx/Motion';
 import {Inn, ScorecardScroll, WormChart, PartnershipBars, VsCard, ColumnChart} from './Data';
+import {RunsDonut, canDonut, ChaseMeter, chaseOf, PartnershipLadder, ladderFor} from './Data2';
+import {RangeReveal, BurstLines, DashFrame, rampScale} from '../fx/Craft';
 
 export type Scene = {type: string; narration: string; headline?: string; sub?: string; player?: string; stat?: string; label?: string;
   title?: string; bars?: {label: string; value: number; suffix?: string}[]; question?: string; over?: string; photo?: number; img?: string};
@@ -11,11 +13,12 @@ export type MatchInfo = {team1: string; team2: string; team1_short: string; team
   innings: Inn[]};
 export type Imgs = {match?: string; players: Record<string, string>; flags?: Record<string, string>; action?: string[]};
 
-const Photo: React.FC<{src?: string; tint: string; style?: React.CSSProperties; zoom?: boolean; crop?: boolean}> = ({src, tint, style, zoom = true, crop = false}) => {
+const Photo: React.FC<{src?: string; tint: string; style?: React.CSSProperties; zoom?: boolean; crop?: boolean; ramp?: boolean}> = ({src, tint, style, zoom = true, crop = false, ramp = false}) => {
   const f = useCurrentFrame();
   const grade = React.useContext(GradeCtx);
   if (!src) return null;
-  const s = zoom ? 1.08 + f * 0.0012 : 1;
+  // ramp: speed-ramped push-in (fast, then brakes into a slow creep) for key photos (hook, wickets)
+  const s = ramp ? rampScale(f) : zoom ? 1.08 + f * 0.0012 : 1;
   return (
     <div style={{position: 'absolute', overflow: 'hidden', ...style}}>
       <Img src={staticFile(src)} style={{width: '100%', height: crop ? '118%' : '100%', objectFit: 'cover', objectPosition: 'center top', transformOrigin: 'center top', transform: `scale(${s})`, filter: GRADES[grade % GRADES.length]}} />
@@ -35,7 +38,7 @@ export const Hook: React.FC<{s: Scene; img: Imgs; variant?: number}> = ({s, img,
   const zoom = interpolate(f, [0, 10], [2.4, 1], {extrapolateRight: 'clamp'});
   return (
     <AbsoluteFill>
-      <Photo crop={!!(img as any).match_hook} src={(img as any).match_hook || img.match} tint={C.pink} style={{left: 0, right: 0, top: 180, height: 900, maskImage: 'linear-gradient(transparent, black 20%, black 70%, transparent)', WebkitMaskImage: 'linear-gradient(transparent, black 20%, black 70%, transparent)'}} />
+      <Photo ramp crop={!!(img as any).match_hook} src={(img as any).match_hook || img.match} tint={C.pink} style={{left: 0, right: 0, top: 180, height: 900, maskImage: 'linear-gradient(transparent, black 20%, black 70%, transparent)', WebkitMaskImage: 'linear-gradient(transparent, black 20%, black 70%, transparent)'}} />
       <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', transform: `translateX(${shake}px)`, top: -120}}>
         <div style={{transform: `scale(${zoom})`, padding: '0 50px'}}>
           {variant % 3 === 1
@@ -53,11 +56,20 @@ export const Hook: React.FC<{s: Scene; img: Imgs; variant?: number}> = ({s, img,
 // ---------- SCOREBOARD ----------
 // Innings summary: rotates between three looks per reel (classic cards / scorecard scroll / worm chart), using only what the data supports.
 export const Scoreboard: React.FC<{s: Scene; m: MatchInfo; img: Imgs; variant?: number; dur?: number}> = ({s, m, img, variant = 0, dur = 150}) => {
+  // looks the data supports (2 Dec 2026: + runs-source donut, + chase meter); one picked per reel so reels don't repeat
   const hasCard = m.innings.some((i) => (i.batting || []).length > 0);
   const limited = !/test/i.test(m.format || '') && m.innings.length <= 2 && m.innings.every((i) => Array.isArray(i.fow));
-  const pick = variant % 3;
-  if (pick === 2 && limited) return <WormChart innings={m.innings} dur={dur} />;
-  if (pick >= 1 && hasCard) return <ScorecardScroll innings={m.innings} dur={dur} />;
+  const chase = chaseOf(m);
+  const looks: string[] = ['classic'];
+  if (hasCard) looks.push('scroll');
+  if (limited) looks.push('worm');
+  if (canDonut(m.innings)) looks.push('donut');
+  if (chase) looks.push('chase');
+  const look = looks[Math.abs(variant) % looks.length];
+  if (look === 'worm') return <WormChart innings={m.innings} dur={dur} />;
+  if (look === 'scroll') return <ScorecardScroll innings={m.innings} dur={dur} />;
+  if (look === 'donut') return <RunsDonut innings={m.innings} />;
+  if (look === 'chase' && chase) return <ChaseMeter c={chase} status={m.status} />;
   return <ScoreboardClassic s={s} m={m} img={img} />;
 };
 
@@ -132,7 +144,7 @@ export const Player: React.FC<{s: Scene; img: Imgs; accent: string; variant?: nu
         ? <SplitLetters text={(s.player || '').toUpperCase()} size={Math.min(110, fit(s.player || '', 110))} color={accent} delay={14} />
         : <NeonText text={(s.player || '').toUpperCase()} color={accent} size={110} delay={16} />}</div>
       <div style={{...usePop(22), marginTop: 6, display: 'flex', alignItems: 'baseline', gap: 10}}>
-        {num !== null ? <CountUp value={num} delay={22} size={150} color={C.lime} /> : null}
+        {num !== null ? <span style={{position: 'relative'}}><BurstLines size={300} color={C.lime} delay={34} count={12} seed={'pl' + i} /><CountUp value={num} delay={22} size={150} color={C.lime} /></span> : null}
         <span style={{fontFamily: ORB, fontWeight: 700, fontSize: 70, color: '#fff', textShadow: glow(C.lime, 0.4)}}>{rest}</span>
       </div>
     </AbsoluteFill>
@@ -146,7 +158,12 @@ const PARTNER = /साझेदारी|पार्टनरशिप|partner
 export const Stats: React.FC<{s: Scene; accent: string; variant?: number; m?: MatchInfo; img?: Imgs}> = ({s, accent, variant = 0, m, img}) => {
   const bars = (s.bars || []).filter((b) => typeof b.value === 'number' && isFinite(b.value)).slice(0, 4);
   const title = s.title || 'STATS';
-  if (bars.length >= 1 && (PARTNER.test(title) || bars.some((b) => PARTNER.test(b.label)))) return <PartnershipBars title={title} bars={bars} accent={accent} />;
+  if (bars.length >= 1 && (PARTNER.test(title) || bars.some((b) => PARTNER.test(b.label)))) {
+    // odd variant: whole-innings partnership ladder, only when the scene's number is a real partnership of that innings
+    const lad = variant % 2 === 1 && m ? ladderFor(m.innings, bars.map((b) => b.value)) : null;
+    if (lad) return <PartnershipLadder inn={lad.inn} hi={lad.hi} accent={accent} />;
+    return <PartnershipBars title={title} bars={bars} accent={accent} />;
+  }
   if (bars.length === 2 && variant % 2 === 0) {
     const faceOf = (label: string) => {
       if (m && img?.flags) { if (label === m.team1 || label === m.team1_short) return img.flags[m.team1]; if (label === m.team2 || label === m.team2_short) return img.flags[m.team2]; }
@@ -205,14 +222,17 @@ export const Twist: React.FC<{s: Scene; variant?: number}> = ({s, variant = 0}) 
 };
 
 // ---------- CTA ----------
-export const Cta: React.FC<{s: Scene}> = ({s}) => {
+export const Cta: React.FC<{s: Scene; variant?: number}> = ({s, variant = 0}) => {
+  const alt = variant % 2 === 1; // 2 Dec 2026: range-selector headline + marching dashed frame
   const f = useCurrentFrame();
   const pulse = 1 + Math.sin(f / 5) * 0.05;
   const tap = f > 40 && f < 52 ? 0.9 : 1;
   return (
     <AbsoluteFill style={{alignItems: 'center', paddingTop: 420}}>
-      <div style={usePop(0)}><NeonText text={s.headline || 'आपकी राय?'} color={C.cyan} size={fit(s.headline || 'आपकी राय?', 150)} /></div>
-      {s.question ? <div style={{...usePop(10), marginTop: 50, maxWidth: 920, textAlign: 'center', fontFamily: NOTO, fontWeight: 800, fontSize: 58, color: '#fff', padding: '26px 36px', borderRadius: 30, background: '#ffffff12', border: `3px solid ${C.pink}`, boxShadow: `0 0 40px ${C.pink}66`}}>{s.question}</div> : null}
+      {alt ? <div style={{width: 960}}><RangeReveal text={s.headline || 'आपकी राय?'} size={fit(s.headline || 'आपकी राय?', 112)} accent={C.cyan} /></div>
+        : <div style={usePop(0)}><NeonText text={s.headline || 'आपकी राय?'} color={C.cyan} size={fit(s.headline || 'आपकी राय?', 150)} /></div>}
+      {s.question ? <div style={{...usePop(10), marginTop: 50, maxWidth: 920, textAlign: 'center', fontFamily: NOTO, fontWeight: 800, fontSize: 58, color: '#fff', padding: '26px 36px', borderRadius: 30, background: '#ffffff12', border: alt ? 'none' : `3px solid ${C.pink}`, boxShadow: alt ? 'none' : `0 0 40px ${C.pink}66`, position: 'relative'}}>
+        {alt ? <DashFrame color={C.pink} radius={30} delay={10} /> : null}{s.question}</div> : null}
       <div style={{...usePop(24), marginTop: 80, transform: `scale(${pulse * tap})`, display: 'flex', alignItems: 'center', gap: 24, padding: '30px 70px', borderRadius: 80,
         background: `linear-gradient(90deg, ${C.red}, ${C.pink})`, boxShadow: glow(C.pink, 1), fontFamily: ORB, fontWeight: 900, fontSize: 64, color: '#fff'}}>
         {f > 52 ? '✔ FOLLOWING' : '+ FOLLOW'}
@@ -238,7 +258,7 @@ export const Moment: React.FC<{s: Scene; img: Imgs; accent: string; variant?: nu
       <div style={{position: 'absolute', top: 300, left: 40, right: 40, height: 640, borderRadius: 40, overflow: 'hidden',
         clipPath: `inset(0 ${fromLeft ? (1 - wipe) * 100 : 0}% 0 ${fromLeft ? 0 : (1 - wipe) * 100}% round 40px)`,
         border: `5px solid ${accent}`, boxShadow: `0 0 50px ${accent}aa`}}>
-        <Photo src={src} tint={accent} style={{inset: 0}} crop />
+        <Photo src={src} tint={accent} style={{inset: 0}} crop ramp={wk} />
         <LightSweep delay={16} dur={24} />
       </div>
       {s.over ? <div style={{...usePop(8), position: 'absolute', top: 268, [fromLeft ? 'right' : 'left']: 80, fontFamily: ORB, fontWeight: 900, fontSize: 52, color: '#05060f',

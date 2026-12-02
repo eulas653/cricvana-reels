@@ -49,3 +49,9 @@ ALL DONE 2026-12-01 05:35 IST: test reel 177218 built on Actions (run #3) + sent
 - Local stills now possible: 4 chrome libs extracted to /workspace/work/libs/root (LD_LIBRARY_PATH), script video/_stills.mjs. Verified all scene types in variants 0/1/2.
 - PENDING DEPLOY (browser limit already used today): 5 AM task (2 Dec) uploads /workspace/work/deploy.tgz (rebuilt 11:45 IST 1 Dec, includes narrator + all 09:20-10:12 changes + today's animations) via cricvana-setup, checks Deploy green. Do NOT dispatch a test reel before 7 AM send (would overwrite state/pending.json). If the 3 Dec 1 AM build fails at render, revert video/src to previous commit 271a8a1 versions.
 - 2026-12-02 05:10 IST (5AM task): fetch_match.py no-skip fallback added (India -> any big men's match -> any senior men's). 'Preview' script type still NOT built. deploy.tgz rebuilt; uploading via cricvana-setup.
+- 2026-12-02 05:08 IST: DEPLOYED (commit d7136a1, deploy #9 green). Next: 3 Dec 1AM build uses new code (narrator, long reels, no-skip fallback). If it fails, check run logs; revert video/src to 271a8a1 if render fails. Preview script type still TODO.
+
+## 2026-12-02 11:00 IST daily style upgrade (tsc clean + local stills checked, variants A/B)
+- NEW fx/Craft.tsx (RangeReveal, BurstLines, DashFrame, rampScale, OrbsBackground) + scenes/Data2.tsx (RunsDonut, ChaseMeter, PartnershipLadder). prep_assets.innings_props passes fours/sixes/extras (only if they add up) + partnerships (≤10, sum ≤ total). Scoreboard looks now data-driven list by (variant+grade). Background theme by grade parity.
+- If 3 Dec 1 AM render fails in Data2/Craft: revert video/src + prep_assets.py to commit d7136a1 versions.
+- 2026-12-02 11:10 IST: DEPLOYED (commit b91db05, deploy #11 green). First reel using it: 3 Dec 1 AM build. Rollback point: d7136a1.

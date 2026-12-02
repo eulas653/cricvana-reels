@@ -71,17 +71,17 @@ const SceneView: React.FC<{s: Scene; p: ReelProps; i: number; dur: number}> = ({
   let body: React.ReactNode = null;
   switch (s.type) {
     case 'hook': body = <Hook s={s} img={p.images} variant={p.variant || 0} />; break;
-    case 'scoreboard': body = <Scoreboard s={s} m={p.match} img={p.images} variant={p.variant || 0} dur={dur} />; break;
+    case 'scoreboard': body = <Scoreboard s={s} m={p.match} img={p.images} variant={(p.variant || 0) + (p.grade || 0)} dur={dur} />; break;
     case 'player': body = <Player s={s} img={p.images} i={i} accent={i % 2 ? C.lime : C.gold} variant={p.variant || 0} />; break;
     case 'moment': body = <Moment s={s} img={p.images} accent={[C.gold, C.cyan, C.pink][i % 3]} variant={(p.variant || 0) + i} />; break;
     case 'stats': body = <Stats s={s} accent={accent} variant={(p.variant || 0) + i} m={p.match} img={p.images} />; break;
     case 'twist': body = <Twist s={s} variant={(p.variant || 0) + i} />; break;
-    case 'cta': body = <Cta s={s} />; break;
+    case 'cta': body = <Cta s={s} variant={(p.variant || 0) + (p.grade || 0)} />; break;
     default: body = <Hook s={s} img={p.images} />;
   }
   return (
     <AbsoluteFill>
-      <div style={{position: 'absolute', inset: 0, filter: `hue-rotate(${p.hue || 0}deg)`}}><Background accent={accent} /></div>
+      <div style={{position: 'absolute', inset: 0, filter: `hue-rotate(${p.hue || 0}deg)`}}><Background accent={accent} theme={p.grade || 0} /></div>
       <AbsoluteFill style={{transform: `scale(${enter * punch * drift}) rotate(${sway}deg)`}}>
         {s.type === 'player' && i > 0 ? <WhipPan dir={i % 2 ? 1 : -1}>{body}</WhipPan> : body}
       </AbsoluteFill>
