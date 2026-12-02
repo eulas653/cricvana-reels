@@ -151,7 +151,9 @@ jobs:
       - name: "Alert user on Telegram if anything failed"
         if: failure()
         run: |
+          # 3 Dec 2026: no spam. Hourly retries (2/3 AM) stay silent; only the last try (4 AM IST) or a manual run alerts, once.
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%H)" != "22" ] && [ "$(date -u +%H)" != "23" ]; then echo "retry will follow, no alert"; exit 0; fi
           RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          MSG="⚠️ Cricvana: aaj ki reel banane mein dikkat aayi (step fail). Agle ghante dobara try hoga. Log: $RUN_URL"
+          MSG="⚠️ Cricvana: aaj ki reel 4 try ke baad bhi nahi bani. Hark ko bata diya hai, fix karke reel bhejenge. Log: $RUN_URL"
           curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text=${MSG}" || true

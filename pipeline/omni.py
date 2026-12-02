@@ -2,7 +2,7 @@
 Reference voice supplied by the channel owner (voice/NARRATOR_VOICE_ref.wav)."""
 import os, re, subprocess
 REF = "voice/NARRATOR_VOICE_ref.wav"
-REF_TEXT = "नमस्ते दोस्तों, CricVana में आपका स्वागत है। आज बात करेंगे DRS की, यानी अंपायर के फैसले को चुनौती देने का नियम।"
+REF_TEXT = "नमस्ते दोस्तों, CrikYug में आपका स्वागत है। आज बात करेंगे DRS की, यानी अंपायर के फैसले को चुनौती देने का नियम।"
 
 _U = ("शून्य एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस बीस "
       "इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस इकतीस बत्तीस तैंतीस चौंतीस पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस चालीस "
@@ -21,13 +21,30 @@ def hindi_num(n: int) -> str:
     return str(n)
 
 
+# 3 Dec 2026: user complaint "NZ bolwa rahe ho" - team codes are always spoken as full names.
+TEAM_SPOKEN = {"IND": "इंडिया", "NZ": "न्यूज़ीलैंड", "AUS": "ऑस्ट्रेलिया", "ENG": "इंग्लैंड", "SA": "साउथ अफ्रीका", "RSA": "साउथ अफ्रीका",
+               "SL": "श्रीलंका", "PAK": "पाकिस्तान", "WI": "वेस्टइंडीज़", "BAN": "बांग्लादेश", "AFG": "अफ़ग़ानिस्तान", "ZIM": "ज़िम्बाब्वे",
+               "IRE": "आयरलैंड", "NED": "नीदरलैंड्स", "SCO": "स्कॉटलैंड", "UAE": "यूएई", "USA": "अमेरिका", "NEP": "नेपाल", "OMA": "ओमान",
+               "PotM": "प्लेयर ऑफ द मैच", "POTM": "प्लेयर ऑफ द मैच", "SR": "स्ट्राइक रेट", "RR": "रन रेट", "LBW": "एल बी डब्ल्यू",
+               "न्यूजीलैंड": "न्यूज़ीलैंड"}
+_ABBR_RE = re.compile(r"(?<![A-Za-z])(" + "|".join(sorted(map(re.escape, TEAM_SPOKEN), key=len, reverse=True)) + r")(?![A-Za-z])")
+
+
+def expand_abbr(text: str) -> str:
+    text = re.sub(r"(?<![A-Za-z])([A-Z]{2,4})\s*(?:v|vs|VS)\s*([A-Z]{2,4})(?![A-Za-z])",
+                  lambda m: f"{TEAM_SPOKEN.get(m[1], m[1])} बनाम {TEAM_SPOKEN.get(m[2], m[2])}" if m[1] in TEAM_SPOKEN and m[2] in TEAM_SPOKEN else m[0], text)
+    return _ABBR_RE.sub(lambda m: TEAM_SPOKEN[m[1]], text)
+
+
 def overs_spoken(text: str) -> str:
-    """Only overs: 44.3 ओवर -> 44 ओवर 3 गेंद (digits kept, for engines that read digits)."""
+    """Only overs: 44.3 ओवर -> 44 ओवर 3 गेंद (digits kept, for engines that read digits). Team codes -> full names."""
+    text = expand_abbr(text)
     text = re.sub(r"(\d+)\.([0-5])\s*(?:ओवरों|ओवर|overs|over|ov)", lambda m: f"{m[1]} ओवर" + (f" {m[2]} गेंद" if m[2] != "0" else ""), text)
     return re.sub(r"(ओवर|over)\s+(\d+)\.([1-5])", lambda m: f"{m[2]} ओवर {m[3]} गेंद", text)
 
 
 def speakable(text: str) -> str:
+    text = expand_abbr(text)
     """Digits -> Hindi words so the narrator reads numbers naturally (216/9 -> दो सौ सोलह पर नौ, 41.3 -> इकतालीस पॉइंट तीन)."""
     text = re.sub(r"(\d+)/(\d+)", lambda m: f"{hindi_num(int(m[1]))} पर {hindi_num(int(m[2]))}", text)
     # overs like a commentator: "44.3 ओवर" -> "चवालीस ओवर तीन गेंद", "ओवर 19.4" -> "उन्नीसवें ओवर की चौथी गेंद" style kept simple

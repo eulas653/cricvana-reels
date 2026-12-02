@@ -1,3 +1,4 @@
+import time
 """Download match/player images, synthesize music + SFX, and write video/props.json for Remotion."""
 import json, os, re, wave, requests, numpy as np
 from cricbuzz import UA, IMG
@@ -142,12 +143,23 @@ def main():
     json.dump(used_now, open("build/used_images.json", "w"))
     synth()
     n = len(hist)
+    # 3 Dec 2026 (user: "har bar alag template/style"): every reel gets a fresh look.
+    # Every dimension differs from the previous reel and the full combo never repeats in the last 12 reels.
+    import random, itertools
+    rng = random.Random(m.get("post_key", "") + time.strftime("%Y-%m-%d"))
+    last = (hist[-1].get("look") if hist else None) or {}
+    recent = [tuple(sorted((h.get("look") or {}).items())) for h in hist[-12:]]
+    dims = dict(hue=[0, 35, 160, 300, 200, 90, 250], variant=[0, 1, 2], grade=[0, 1, 2, 3], captionStyle=[0, 1, 2], whoosh=[0, 1, 2, 3])
+    combos = [dict(zip(dims, c)) for c in itertools.product(*dims.values())]
+    rng.shuffle(combos)
+    look = next((c for c in combos if all(c[k] != last.get(k) for k in c) and tuple(sorted(c.items())) not in recent), combos[0])
+    json.dump(look, open("build/look.json", "w")); print("look:", look)
     props = dict(match={k: m[k] for k in ["team1", "team2", "team1_short", "team2_short", "desc", "series", "status", "venue", "format"]} |
                  {"innings": [innings_props(i) for i in m["innings"]]},
                  scenes=s["scenes"], timeline=tl, images=images, music="sfx/music.wav",
-                 sfx={"whoosh": ["sfxlib/m1491.mp3", "sfxlib/m1490.mp3", "sfxlib/m1714.mp3", "sfx/whoosh.wav"][n % 4:] + ["sfxlib/m1491.mp3", "sfxlib/m1490.mp3"],
+                 sfx={"whoosh": ["sfxlib/m1491.mp3", "sfxlib/m1490.mp3", "sfxlib/m1714.mp3", "sfx/whoosh.wav"][look["whoosh"]:] + ["sfxlib/m1491.mp3", "sfxlib/m1490.mp3"],
                       "hit": ["sfxlib/m2182.mp3", "sfxlib/m2198.mp3"], "tick": "sfxlib/m1119.mp3", "glitch": "sfxlib/m2596.mp3"},
-                 hue=[0, 35, 160, 300, 200][n % 5], variant=n % 3, grade=(n // 3) % 4, captionStyle=(n + 1) % 3, thumb=s.get("thumb", {}))
+                 hue=look["hue"], variant=look["variant"], grade=look["grade"], captionStyle=look["captionStyle"], thumb=s.get("thumb", {}))
     json.dump(props, open("video/props.json", "w"), ensure_ascii=False)
     print("props ready:", len(images["players"]), "player photos, match img:", bool(images["match"]))
 

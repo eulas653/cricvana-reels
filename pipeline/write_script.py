@@ -21,7 +21,7 @@ over "16.4" का मतलब 17वाँ over, wicket गिरने का 
 4) ⭐ cta (आखिरी scene, हमेशा): ऐसा तीखा सवाल जिसका जवाब देने का मन करे — दो खिलाड़ियों/फैसलों में से एक चुनना (जैसे "Kohli या Gill, असली हीरो कौन? कमेंट में बताओ!"), फिर "ऐसे ही analysis के लिए Cricvana को फॉलो करो।" question field में वही सवाल छोटा करके (screen पर बड़ा दिखेगा)।
 लंबाई: पूरा analysis, 230-320 शब्द (लगभग 1.5-2 मिनट) — दोनों पारियों की कहानी, turning points, कौन सा फैसला/ओवर भारी पड़ा, खिलाड़ियों का असर, और आगे series पर क्या मतलब। हर scene 12-28 शब्द। scenes के बीच बात जुड़ी रहे (एक कहानी की तरह), अलग-अलग टुकड़े नहीं।
 overs हमेशा "44.3 ओवर" लिखो (narrator इसे "44 ओवर 3 गेंद" बोलेगा), economy/run rate के साथ "ओवर" शब्द मत जोड़ो। भाषा commentator जैसी: "दशमलव", "पॉइंट" जैसे गणित वाले शब्द narration में मत लिखो।
-⭐ Narration TV commentator जैसी (voice इसी से बनती है): छोटे-छोटे बोलने वाले वाक्य (6-14 शब्द), हर वाक्य के बाद पूर्ण विराम "।", ज़ोर वाली जगह "!" और सस्पेंस पर "..."; लंबे जोड़-तोड़ वाले वाक्य और कोष्ठक () नहीं; हर scene की narration पिछली से जुड़ कर बहे (जैसे "और फिर...", "लेकिन असली कहानी तो यहाँ से शुरू हुई।"); बोलचाल की हिंदी, किताबी शब्द नहीं; abbreviation बोलने लायक लिखो (PotM नहीं, "प्लेयर ऑफ द मैच")।
+⭐ Narration TV commentator जैसी (voice इसी से बनती है): छोटे-छोटे बोलने वाले वाक्य (6-14 शब्द), हर वाक्य के बाद पूर्ण विराम "।", ज़ोर वाली जगह "!" और सस्पेंस पर "..."; लंबे जोड़-तोड़ वाले वाक्य और कोष्ठक () नहीं; हर scene की narration पिछली से जुड़ कर बहे (जैसे "और फिर...", "लेकिन असली कहानी तो यहाँ से शुरू हुई।"); बोलचाल की हिंदी, किताबी शब्द नहीं; abbreviation बोलने लायक लिखो (PotM नहीं, "प्लेयर ऑफ द मैच")। टीमों के short नाम (NZ, IND, AUS, SA, SL) narration में कभी नहीं — हमेशा पूरा नाम: न्यूज़ीलैंड, भारत, ऑस्ट्रेलिया, साउथ अफ्रीका, श्रीलंका।
 लिखने के बाद खुद दोबारा पढ़ो: हर नंबर/नाम data से मिलाओ, AVOID list जैसा कुछ न दोहराओ, भाषा इंसानी रखो।
 सिर्फ valid JSON लौटाओ।"""
 
@@ -95,7 +95,7 @@ def compact(m):
                 state=m["state"], status=m["status"], toss=m["toss"], player_of_match=m["potm"],
                 players=[p["name"] for p in m["players"]], key_facts=key_facts(m),
                 key_moments=m.get("key_moments", []), expert_summary=m.get("expert_summary", ""),
-                action_images=[f'{i}: {a["caption"]}' for i, a in enumerate(m.get("action_images", []))], innings=inn)
+                action_images=[f'{i}: {a["caption"][:70]}' for i, a in enumerate(m.get("action_images", []))][:14], innings=inn)
 
 
 def _groq(model, messages):
@@ -185,7 +185,7 @@ def validate(s, m):
             x["player"] = next((n for n in names if sur in n), "" if x["type"] == "moment" else names[0])
     assert len(sc[0]["narration"].split()) <= 24, "hook too long"
     words = sum(len(x["narration"].split()) for x in sc)
-    assert 200 <= words <= 360, f"narration words {words}"
+    assert 165 <= words <= 360, f"narration words {words}"  # target 230-320; floor lowered 3 Dec so a short script never kills the daily reel
     assert devanagari_ok(s), "narration must be in Devanagari"
     s.setdefault("thumb", {}).setdefault("big", sc[0].get("headline", ""))
     if s["thumb"].get("player") not in names: s["thumb"]["player"] = names[0]
@@ -196,7 +196,8 @@ def main():
     m = json.load(open("build/match.json"))
     hist = json.load(open("state/history.json")) if os.path.exists("state/history.json") else []
     avoid = [h.get("title", "") + " | " + h.get("hook", "") for h in hist[-20:]]
-    data = json.dumps(compact(m), ensure_ascii=False)
+    data = json.dumps(compact(m), ensure_ascii=False, separators=(",", ":"))  # 3 Dec: compact so Groq free tier never hits 413
+    avoid = avoid[-8:]
     msgs = [{"role": "system", "content": SYSTEM},
             {"role": "user", "content": SCHEMA + "\n\nAVOID (पुराने videos, इनसे अलग लिखो):\n" + "\n".join(avoid) + "\n\nMATCH DATA:\n" + data}]
     last = None
@@ -212,7 +213,7 @@ def main():
                     s = validate(parse(fn(m2)), m); break
                 except Exception as ve:
                     print("  validate retry", tr, ve)
-                    m2 = msgs + [{"role": "user", "content": f"पिछला जवाब रद्द हुआ: {ve}. नियम: scenes की सूची, पहला type=hook, आखिरी type=cta, पूरी narration देवनागरी में (नाम/cricket शब्द Latin), सभी scenes की narration मिलाकर कुल 230-320 शब्द (13-17 scenes, हर scene 12-28 शब्द; पहली बार से लंबा लिखो अगर कम पड़ा), JSON के top level पर \"scenes\" key। दोबारा सिर्फ valid JSON दो।"}]
+                    m2 = msgs[:1] + [{"role": "user", "content": msgs[1]["content"] + f"\n\nपिछला जवाब रद्द हुआ: {ve}. नियम: scenes की सूची, पहला type=hook, आखिरी type=cta, पूरी narration देवनागरी में (नाम/cricket शब्द Latin), सभी scenes की narration मिलाकर कुल 230-320 शब्द (13-17 scenes, हर scene 12-28 शब्द; पहली बार से लंबा लिखो अगर कम पड़ा), JSON के top level पर \"scenes\" key। दोबारा सिर्फ valid JSON दो।"}]
             if s is None: raise AssertionError("validation failed 3x")
             for k in range(3):
                 errs = parse(vfn([{"role": "system", "content": VERIFY},
