@@ -1,0 +1,240 @@
+"""Write a viral, fact-checked Hindi analysis script from match.json.
+Groq gpt-oss-120b (free) -> fact-check/edit pass -> programmatic number check. Fallback: Cloudflare Workers AI."""
+import json, os, re, sys, time, requests
+
+SYSTEM = """तुम "Cricvana" के head writer हो: एक असली इंसान जैसा, जोशीला लेकिन समझदार क्रिकेट analyst जो Facebook Reels के लिए लिखता है।
+आवाज़: दोस्त से बात करने जैसी बोलचाल की हिंदी (देवनागरी में), छोटे वाक्य, बीच-बीच में "देखिए", "अब यहाँ खेल पलटा", "सच बताऊँ तो" जैसे इंसानी शब्द। AI जैसे भारी शब्द (जैसे "उल्लेखनीय", "महत्वपूर्ण भूमिका", "निष्कर्षतः") बिल्कुल नहीं।
+खिलाड़ियों के नाम और cricket शब्द (six, wicket, over, powerplay, strike rate, review) Latin/English में लिखो ताकि voice सही बोले। नंबर अंकों में।
+
+सच्चाई के नियम (सबसे ज़रूरी):
+- सिर्फ MATCH DATA, key_facts, key_moments और expert_summary में लिखी बातें। कोई भी नंबर, नाम या घटना खुद से नहीं।
+- "रिकॉर्ड", "पहली बार", "इतिहास", पुराने मैचों की तुलना: तभी जब data में साफ लिखा हो।
+- state Complete नहीं है तो नतीजा मत बताओ; दिन का खेल और आगे का सवाल बताओ।
+
+भाषा की सटीकता: batting करने वाली टीम रन "बनाती" है, bowling करने वाली टीम रन "देती/लुटाती" है। expert_summary में "while bowling gave away 25" का मतलब है उसी टीम ने bowling में 25 रन दिए (यानी सामने वाली टीम ने 25 बनाए)। किसने batting की, किसने bowling — हर वाक्य में साफ रखो।
+over "16.4" का मतलब 17वाँ over, wicket गिरने का समय; partnership का "started at" स्कोर data से ही लो।
+
+कहानी का ढाँचा:
+1) ⭐ hook सबसे तगड़ा: 8-14 शब्द, पहले 1.5 सेकंड में scroll रोक दे — शुरुआत सीधे सबसे चौंकाने वाले नंबर/पल से (कोई "नमस्ते", "आज बात करेंगे" नहीं), एक खुला सवाल या विरोधाभास छोड़ो जिसका जवाब reel के अंत तक मिले (open loop), ताकि लोग रुके रहें; पहले 2 सेकंड में रोक दे — एक असली चौंकाने वाला data-point + tension. अच्छे hook के अंदाज़ (कॉपी मत करना, सिर्फ स्टाइल): "119 रन ठोके, फिर भी हार गए... आखिर ग़लती किसकी थी?" / "4 ओवर, 3 wicket, और पूरा मैच पलट गया — देखिए कैसे।" घिसी लाइनें ("क्या आप विश्वास करेंगे", "धूम मचाई") नहीं।
+2) key moments पर फोकस: मैच के सभी अहम पल पूरे cover करो (6-8 पल, क्रम से) जिनसे मैच बना और पलटा (कौन सा over, कौन सा wicket, कौन सी partnership), situation के साथ (कितने रन चाहिए थे, स्कोर क्या था)।
+3) twist: data से निकली ऐसी बात जो ज़्यादातर लोगों ने नोटिस नहीं की।
+4) ⭐ cta (आखिरी scene, हमेशा): ऐसा तीखा सवाल जिसका जवाब देने का मन करे — दो खिलाड़ियों/फैसलों में से एक चुनना (जैसे "Kohli या Gill, असली हीरो कौन? कमेंट में बताओ!"), फिर "ऐसे ही analysis के लिए Cricvana को फॉलो करो।" question field में वही सवाल छोटा करके (screen पर बड़ा दिखेगा)।
+लंबाई: पूरा analysis, 230-320 शब्द (लगभग 1.5-2 मिनट) — दोनों पारियों की कहानी, turning points, कौन सा फैसला/ओवर भारी पड़ा, खिलाड़ियों का असर, और आगे series पर क्या मतलब। हर scene 12-28 शब्द। scenes के बीच बात जुड़ी रहे (एक कहानी की तरह), अलग-अलग टुकड़े नहीं।
+overs हमेशा "44.3 ओवर" लिखो (narrator इसे "44 ओवर 3 गेंद" बोलेगा), economy/run rate के साथ "ओवर" शब्द मत जोड़ो। भाषा commentator जैसी: "दशमलव", "पॉइंट" जैसे गणित वाले शब्द narration में मत लिखो।
+⭐ Narration TV commentator जैसी (voice इसी से बनती है): छोटे-छोटे बोलने वाले वाक्य (6-14 शब्द), हर वाक्य के बाद पूर्ण विराम "।", ज़ोर वाली जगह "!" और सस्पेंस पर "..."; लंबे जोड़-तोड़ वाले वाक्य और कोष्ठक () नहीं; हर scene की narration पिछली से जुड़ कर बहे (जैसे "और फिर...", "लेकिन असली कहानी तो यहाँ से शुरू हुई।"); बोलचाल की हिंदी, किताबी शब्द नहीं; abbreviation बोलने लायक लिखो (PotM नहीं, "प्लेयर ऑफ द मैच")।
+लिखने के बाद खुद दोबारा पढ़ो: हर नंबर/नाम data से मिलाओ, AVOID list जैसा कुछ न दोहराओ, भाषा इंसानी रखो।
+सिर्फ valid JSON लौटाओ।"""
+
+SCHEMA = """JSON:
+{
+ "title": "Facebook title, Hinglish (Roman), 45-70 अक्षर, 1-2 emoji, curiosity वाला, clickbait झूठ नहीं",
+ "description": "Facebook post caption, Hinglish (Roman script), 450-650 अक्षर, तीन हिस्से खाली लाइन से अलग: (1) पहली लाइन तगड़ा hook — मैच का सबसे बड़ा पल, नाम + नंबर, 1 emoji (🔥/😱) ; (2) 2-4 वाक्य की कहानी — किसने कितने रन/विकेट (गेंदों के साथ), कौन सा पल पलटा, नतीजा कितने रन/विकेट से, series/ranking पर असर अगर data में हो ; (3) आखिरी लाइन comment का सवाल दो खिलाड़ियों/पलों के बीच choice वाला + 👇. नाम सही spelling में (searchable), हर नंबर data से, कोई झूठ/clickbait नहीं, hashtags इसमें मत डालो",
+ "hashtags": ["सिर्फ 3-4 hashtags, सबसे ज़्यादा search/reach वाले: 1) #Cricvana 2) मैच टैग जैसे #INDvNZ 3) इस मैच का सबसे चर्चित खिलाड़ी (#ViratKohli जैसे) 4) बड़ा टैग #Cricket या #TeamIndia — generic spam (#viral #trending #fyp) नहीं"],
+ "thumb": {"top": "छोटी लाइन 2-5 शब्द (हिंदी)", "big": "सबसे बड़ा टेक्स्ट 1-3 शब्द, नंबर हो तो बेहतर", "player": "players में से exact नाम"},
+ "scenes": [
+  {"type":"hook","narration":"...","headline":"2-4 शब्द","sub":"2-5 शब्द"},
+  {"type":"scoreboard","narration":"..."},
+  {"type":"moment","narration":"...","headline":"2-4 शब्द","over":"जैसे 19.4 या Day 3","player":"players में से exact नाम या खाली","photo":"action_images में से उस पल की photo का index (0,1,..) या -1"},
+  {"type":"player","player":"exact नाम","narration":"...","stat":"जैसे 119 (57) या 3/28","label":"HERO/VILLAIN/GAME CHANGER/MATCH WINNER जैसे"},
+  {"type":"stats","narration":"...","title":"2-3 शब्द","bars":[{"label":"छोटा","value":51,"suffix":""}]},
+  {"type":"twist","narration":"...","headline":"2-4 शब्द"},
+  {"type":"cta","narration":"...","headline":"2-4 शब्द","question":"कमेंट सवाल"}
+ ]
+}
+scenes 13-17: पहला hook, आखिरी cta, cta से पहले twist। "moment" scenes 6-8 रखो, 2 player scenes, 1-2 stats scenes, मैच के क्रम में, ताकि पूरा मैच cover हो (हर moment अलग पल, अलग photo)। bars में सिर्फ data के नंबर, 2-4 bars, एक ही तरह की चीज़ (सब runs या सब wickets)।"""
+
+VERIFY = """तुम एक सख्त cricket fact-checker हो। SCRIPT की हर narration, headline, stat, bar, title, description, thumb की हर factual बात (नंबर, नाम, over, स्कोर, किसने क्या किया, नतीजा) को MATCH DATA से मिलाओ।
+ध्यान: partnership किस wicket के लिए थी, स्कोर उस समय क्या था, किस टीम ने रन बनाए/दिए — इन्हें बहुत ध्यान से जाँचो।
+JSON लौटाओ: {"claims": [{"claim": "script की बात", "verdict": "correct" या "wrong" या "unsupported", "fix": "wrong/unsupported हो तो data से सही बात, वरना खाली"}]}
+"unsupported" = data में उसका कोई सबूत नहीं (जैसे "टीम बिखर गई" जैसी राय ठीक है अगर wickets data से मेल खाती है)। सिर्फ factual बातें जाँचो, राय/भावना नहीं।"""
+
+REVIEW = """तुम सख्त fact-checker और senior video editor हो। नीचे SCRIPT और MATCH DATA है।
+1) हर नंबर, नाम, over, घटना को MATCH DATA से मिलाओ। जो साबित न हो उसे हटाओ या सही करो। state Complete नहीं है तो नतीजे का दावा हटाओ।
+2) भाषा को और इंसानी, बोलचाल वाली बनाओ; AI जैसे शब्द हटाओ। hook 6-12 शब्द, सबसे दमदार।
+3) AVOID list में दिए पुराने titles/hooks जैसा कुछ भी मत दोहराओ।
+वही JSON ढाँचा सुधारकर लौटाओ, सिर्फ JSON।"""
+
+
+def key_facts(m):
+    f = []
+    inns = m["innings"]
+    for i in inns:
+        sixes = sum(b["sixes"] for b in i["batting"]); fours = sum(b["fours"] for b in i["batting"])
+        f.append(f'{i["team"]}: {i["runs"]}/{i["wickets"]} in {i["overs"]} ov, {fours} fours, {sixes} sixes, extras {i["extras"]}, powerplay runs {i["powerplay_runs"]}')
+        fow = [(0, 0)] + [(w["n"], w["score"]) for w in i["fall_of_wickets"]]
+        best = None
+        for a in range(len(fow)):
+            for b in range(a + 3, len(fow)):
+                runs = fow[b][1] - fow[a][1]
+                if best is None or runs < best[0] or (runs == best[0] and b - a > best[1]):
+                    best = (runs, b - a, fow[a][1], fow[b][1])
+        if best and best[0] <= 40:
+            f.append(f'{i["team"]} collapse: {best[1]} wickets for {best[0]} runs (score {best[2]} to {best[3]})')
+        for p in i.get("top_partnerships", [])[:1]:
+            f.append(f'{i["team"]} best partnership: {p["pair"]} {p["runs"]} runs ({p["balls"]} balls)')
+    if m["format"] == "TEST" and len(inns) >= 3 and m["state"] != "Complete":
+        f.append(f'Live situation: {m["live_status"]}')
+    return f
+
+
+def start_score(i, w):
+    if w == 1: return "0/0"
+    f = next((x for x in i["fall_of_wickets"] if x["n"] == w - 1), None)
+    return f'{f["score"]}/{w-1} ({f["over"]} ov)' if f else "?"
+
+
+def compact(m):
+    inn = []
+    for i in m["innings"]:
+        inn.append(dict(team=i["team"], score=f'{i["runs"]}/{i["wickets"]} ({i["overs"]} ov)', run_rate=i["run_rate"],
+                        batting=[f'{b["name"]} {b["runs"]}({b["balls"]}) 4s:{b["fours"]} 6s:{b["sixes"]} - {b["out"] or "not out"}' for b in i["batting"]],
+                        bowling=[f'{b["name"]} {b["overs"]}-{b["maidens"]}-{b["runs"]}-{b["wickets"]}' for b in i["bowling"]],
+                        fall_of_wickets=[f'{w["score"]}/{w["n"]} ({w["name"]}, {w["over"]} ov)' for w in i["fall_of_wickets"]],
+                        partnerships=[f'wicket {p["wicket"]} stand: {p["pair"]} {p["runs"]} runs ({p["balls"]} balls), started at {start_score(i, p["wicket"])}' for p in i.get("partnerships", [])]))
+    return dict(match=f'{m["team1"]} vs {m["team2"]}, {m["desc"]}, {m["series"]}', format=m["format"], venue=m["venue"],
+                state=m["state"], status=m["status"], toss=m["toss"], player_of_match=m["potm"],
+                players=[p["name"] for p in m["players"]], key_facts=key_facts(m),
+                key_moments=m.get("key_moments", []), expert_summary=m.get("expert_summary", ""),
+                action_images=[f'{i}: {a["caption"]}' for i, a in enumerate(m.get("action_images", []))], innings=inn)
+
+
+def _groq(model, messages):
+    for _ in range(6):
+        r = requests.post("https://api.groq.com/openai/v1/chat/completions",
+                          headers={"Authorization": f'Bearer {os.environ["GROQ_API_KEY"]}'},
+                          json={"model": model, "messages": messages,
+                                "temperature": 0.8, "response_format": {"type": "json_object"}}, timeout=180)
+        if r.status_code != 429: break
+        wait = float(r.headers.get("retry-after", 30)); print(model, "429, retry-after", wait)
+        if wait > 150: raise RuntimeError(f"{model} daily limit reached")
+        time.sleep(wait + 2)
+    r.raise_for_status()
+    return r.json()["choices"][0]["message"]["content"]
+
+
+def groq(messages):  # best writer (free: ~200k tokens/day)
+    return _groq("openai/gpt-oss-120b", messages)
+
+
+def groq_qwen(messages):  # separate free quota
+    return _groq("qwen/qwen3.8-27b", messages)
+
+
+def cloudflare(messages):
+    acc = os.environ["CLOUDFLARE_ACCOUNT_ID"]
+    r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+                      headers={"Authorization": f'Bearer {os.environ["CLOUDFLARE_API_TOKEN"]}'},
+                      json={"messages": messages, "max_tokens": 3500}, timeout=180)
+    r.raise_for_status()
+    return r.json()["result"]["response"]
+
+
+def parse(txt):
+    if isinstance(txt, dict): return txt
+    return json.loads(re.search(r"\{.*\}", txt, re.S).group(0), strict=False)
+
+
+def allowed_numbers(data_text):
+    nums = set(re.findall(r"\d+(?:\.\d+)?", data_text))
+    return nums | {str(i) for i in range(0, 13)}  # small counts (2 wickets, 3 overs...) are fine
+
+
+def bad_numbers(script, data_text):
+    ok = allowed_numbers(data_text)
+    text = " ".join(x.get("narration", "") + " " + str(x.get("stat", "")) + " " + str(x.get("headline", "")) + " " +
+                    " ".join(str(b.get("value", "")) for b in x.get("bars", []) or []) for x in script["scenes"])
+    text += " " + script.get("thumb", {}).get("big", "") + " " + script.get("title", "")
+    return sorted({n for n in re.findall(r"\d+(?:\.\d+)?", text) if n not in ok and n.lstrip("0") not in ok})
+
+
+def devanagari_ok(s):
+    txt = " ".join(x["narration"] for x in s["scenes"])
+    dev = len(re.findall(r"[\u0900-\u097F]", txt)); lat = len(re.findall(r"[A-Za-z]", txt))
+    return dev >= 1.5 * lat
+
+
+def fix_mixed_script(s, m):
+    """Repair words like 'मitchell' (half Devanagari, half Latin) using real player names."""
+    toks = {t for p in m.get("players", []) for t in (p["name"] if isinstance(p, dict) else p).split()} | {m["team1"], m["team2"]}
+    def rep(mo):
+        w = mo.group(0); lat = re.sub(r"[^A-Za-z]", "", w)
+        return next((t for t in toks if lat and t.lower().endswith(lat.lower())), lat)
+    pat = re.compile(r"\S*[\u0900-\u097F]+[A-Za-z]+\S*|\S*[A-Za-z]+[\u0900-\u097F]+\S*")
+    def walk(x):
+        if isinstance(x, str): return pat.sub(rep, x)
+        if isinstance(x, list): return [walk(y) for y in x]
+        if isinstance(x, dict): return {k: walk(v) for k, v in x.items()}
+        return x
+    return walk(s)
+
+
+def validate(s, m):
+    s = fix_mixed_script(s, m)
+    names = [p["name"] for p in m["players"]]
+    sc = s["scenes"]
+    assert 10 <= len(sc) <= 18 and sc[0]["type"] == "hook" and sc[-1]["type"] == "cta", "bad scene order"
+    for x in sc:
+        assert x.get("narration"), "empty narration"
+        if x.get("player") and x["player"] not in names:
+            sur = x["player"].split()[-1]
+            x["player"] = next((n for n in names if sur in n), "" if x["type"] == "moment" else names[0])
+    assert len(sc[0]["narration"].split()) <= 24, "hook too long"
+    words = sum(len(x["narration"].split()) for x in sc)
+    assert 200 <= words <= 360, f"narration words {words}"
+    assert devanagari_ok(s), "narration must be in Devanagari"
+    s.setdefault("thumb", {}).setdefault("big", sc[0].get("headline", ""))
+    if s["thumb"].get("player") not in names: s["thumb"]["player"] = names[0]
+    return s
+
+
+def main():
+    m = json.load(open("build/match.json"))
+    hist = json.load(open("state/history.json")) if os.path.exists("state/history.json") else []
+    avoid = [h.get("title", "") + " | " + h.get("hook", "") for h in hist[-20:]]
+    data = json.dumps(compact(m), ensure_ascii=False)
+    msgs = [{"role": "system", "content": SYSTEM},
+            {"role": "user", "content": SCHEMA + "\n\nAVOID (पुराने videos, इनसे अलग लिखो):\n" + "\n".join(avoid) + "\n\nMATCH DATA:\n" + data}]
+    last = None
+    def vfn(mm):
+        try: return groq(mm)
+        except Exception as e:
+            print('verifier groq failed, fallback', e); return fn(mm)
+    for attempt, fn in enumerate([groq, groq_qwen, cloudflare]):
+        try:
+            s = None; m2 = list(msgs)
+            for tr in range(3):
+                try:
+                    s = validate(parse(fn(m2)), m); break
+                except Exception as ve:
+                    print("  validate retry", tr, ve)
+                    m2 = msgs + [{"role": "user", "content": f"पिछला जवाब रद्द हुआ: {ve}. नियम: scenes की सूची, पहला type=hook, आखिरी type=cta, narration पूरी देवनागरी में (नाम/cricket शब्द Latin), 100-170 शब्द। दोबारा सिर्फ valid JSON दो।"}]
+            if s is None: raise AssertionError("validation failed 3x")
+            for k in range(3):
+                errs = parse(vfn([{"role": "system", "content": VERIFY},
+                                 {"role": "user", "content": "SCRIPT:\n" + json.dumps(s, ensure_ascii=False) + "\n\nMATCH DATA:\n" + data}]))
+                cl = [c for c in errs.get("claims", []) if str(c.get("verdict", "")).lower() in ("wrong", "unsupported")]
+                errs = [f'{c.get("claim")} -> {c.get("fix")}' for c in cl]
+                if not errs: break
+                print("fact errors:", errs)
+                if k == 2:
+                    if any(str(c.get("verdict", "")).lower() == "wrong" for c in cl): raise AssertionError(f"fact errors remain: {errs}")
+                    print("only soft 'unsupported' flags remain (no wrong claims) -> accepted"); break
+                s = validate(parse(vfn([{"role": "system", "content": REVIEW},
+                                       {"role": "user", "content": "इन गलतियों को ठीक करो:\n" + "\n".join(errs) + "\n\nSCRIPT:\n" + json.dumps(s, ensure_ascii=False) + "\n\nMATCH DATA:\n" + data}])), m)
+            bad = bad_numbers(s, data)
+            if bad:
+                print("unverified numbers", bad, "-> asking for fix")
+                s = validate(parse(vfn([{"role": "system", "content": REVIEW},
+                                       {"role": "user", "content": f"ये नंबर MATCH DATA में नहीं हैं, इन्हें हटाओ या सही करो: {bad}\n\nSCRIPT:\n" + json.dumps(s, ensure_ascii=False) + "\n\nMATCH DATA:\n" + data}])), m)
+                bad = bad_numbers(s, data)
+                assert not bad, f"still unverified numbers {bad}"
+            s["_verified"] = True
+            json.dump(s, open("build/script.json", "w"), ensure_ascii=False, indent=1)
+            print("Script via", fn.__name__, "-", s["title"]); return
+        except Exception as e:
+            last = e; print("attempt", attempt, fn.__name__, "failed:", e)
+    sys.exit(f"Script generation failed: {last}")
+
+
+if __name__ == "__main__":
+    main()

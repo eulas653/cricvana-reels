@@ -1,0 +1,55 @@
+name: Cricvana Send (7 AM)
+
+on:
+  schedule:
+    - cron: "5 1 * * *"    # ~6:35 AM IST (GitHub cron can start late, so this lands by ~7)
+    - cron: "40 1 * * *"   # 7:10 AM IST retry if not sent yet
+  workflow_dispatch:
+
+concurrency:
+  group: cricvana-send
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: "8820031174"
+      GH_TOKEN: ${{ github.token }}
+      PYTHONPATH: pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install requests==2.32.3
+
+      - name: Is today's reel waiting?
+        id: gate
+        run: |
+          TODAY=$(TZ=Asia/Kolkata date +%F)
+          if [ -f state/pending.json ] && [ "$(jq -r .date state/pending.json)" = "$TODAY" ] && [ "$(jq -r .sent state/pending.json)" = "false" ]; then
+            echo "go=true" >> $GITHUB_OUTPUT
+          else
+            echo "go=false" >> $GITHUB_OUTPUT; echo "nothing to send"
+          fi
+
+      - name: Download reel
+        if: steps.gate.outputs.go == 'true'
+        run: gh run download "$(jq -r .run_id state/pending.json)" -n reel -D . -R "${{ github.repository }}"
+
+      - name: Send to Telegram
+        if: steps.gate.outputs.go == 'true'
+        run: python pipeline/send_telegram.py
+
+      - name: Mark sent
+        if: steps.gate.outputs.go == 'true'
+        run: |
+          jq '.sent = true' state/pending.json > p.tmp && mv p.tmp state/pending.json
+          git config user.name "cricvana-bot"; git config user.email "bot@users.noreply.github.com"
+          git add state/pending.json && git commit -m "reel sent" && git pull --rebase && git push
