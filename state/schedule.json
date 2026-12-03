@@ -1,26 +1,10 @@
 [
  {
-  "id": 151374,
-  "match": "Australia vs England",
-  "desc": "5th T20I",
+  "id": 175360,
+  "match": "Abu Dhabi Knight Riders vs Gulf Giants",
+  "desc": "17th Match",
   "format": "T20",
-  "start_ist": "2026-12-02 13:45",
-  "state": "Preview"
- },
- {
-  "id": 175340,
-  "match": "Abu Dhabi Knight Riders vs Desert Vipers",
-  "desc": "15th Match",
-  "format": "T20",
-  "start_ist": "2026-12-02 15:30",
-  "state": "Preview"
- },
- {
-  "id": 175350,
-  "match": "Dubai Capitals vs MI Emirates",
-  "desc": "16th Match",
-  "format": "T20",
-  "start_ist": "2026-12-02 20:00",
+  "start_ist": "2026-12-03 20:00",
   "state": "Preview"
  }
 ]

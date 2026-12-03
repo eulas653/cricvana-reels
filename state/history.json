@@ -37,5 +37,31 @@
    "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1138253/i.jpg",
    "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1134650/i.jpg"
   ]
+ },
+ {
+  "date": "2026-12-03 06:22",
+  "key": "151374",
+  "match": "Australia vs England 5th T20I",
+  "title": "Marsh की 105* से ऑस्ट्रेलिया की जीत! England हार गए? 😱🏏",
+  "hook": "164 रन बनाकर भी tension बना रहे थे। क्यों? देखिए क्या हुआ।",
+  "images": [
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1139484/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1139493/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1139608/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1139590/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1139701/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1139569/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1139551/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1139475/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1139461/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1138987/i.jpg"
+  ],
+  "look": {
+   "hue": 0,
+   "variant": 2,
+   "grade": 3,
+   "captionStyle": 1,
+   "whoosh": 1
+  }
  }
 ]
