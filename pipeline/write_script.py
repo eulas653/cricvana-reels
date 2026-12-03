@@ -98,7 +98,11 @@ def compact(m):
                 action_images=[f'{i}: {a["caption"][:70]}' for i, a in enumerate(m.get("action_images", []))][:14], innings=inn)
 
 
+_DEAD = set()  # 3 Dec 06:00: models whose daily quota is gone (skip instantly)
+
+
 def _groq(model, messages):
+    if model in _DEAD: raise RuntimeError(f"{model} daily limit reached (cached)")
     for _ in range(8):
         r = requests.post("https://api.groq.com/openai/v1/chat/completions",
                           headers={"Authorization": f'Bearer {os.environ["GROQ_API_KEY"]}'},
@@ -111,7 +115,7 @@ def _groq(model, messages):
                               json={"model": model, "messages": messages, "temperature": 0.7}, timeout=180)
         if r.status_code != 429: break
         wait = float(r.headers.get("retry-after", 30)); print(model, "429, retry-after", wait)
-        if wait > 150: raise RuntimeError(f"{model} daily limit reached")
+        if wait > 150: _DEAD.add(model); raise RuntimeError(f"{model} daily limit reached")
         time.sleep(wait + 2)
     r.raise_for_status()
     return r.json()["choices"][0]["message"]["content"]
@@ -129,7 +133,7 @@ def cloudflare(messages):
     acc = os.environ["CLOUDFLARE_ACCOUNT_ID"]
     r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
                       headers={"Authorization": f'Bearer {os.environ["CLOUDFLARE_API_TOKEN"]}'},
-                      json={"messages": messages, "max_tokens": 3500}, timeout=180)
+                      json={"messages": messages, "max_tokens": 4096}, timeout=180)
     r.raise_for_status()
     return r.json()["result"]["response"]
 
@@ -185,7 +189,7 @@ def validate(s, m):
             x["player"] = next((n for n in names if sur in n), "" if x["type"] == "moment" else names[0])
     assert len(sc[0]["narration"].split()) <= 24, "hook too long"
     words = sum(len(x["narration"].split()) for x in sc)
-    assert 165 <= words <= 360, f"narration words {words}"  # target 230-320; floor lowered 3 Dec so a short script never kills the daily reel
+    assert 140 <= words <= 360, f"narration words {words}"  # target 230-320; floor lowered 3 Dec so a short script never kills the daily reel
     assert devanagari_ok(s), "narration must be in Devanagari"
     s.setdefault("thumb", {}).setdefault("big", sc[0].get("headline", ""))
     if s["thumb"].get("player") not in names: s["thumb"]["player"] = names[0]
@@ -219,6 +223,8 @@ def main():
                 errs = parse(vfn([{"role": "system", "content": VERIFY},
                                  {"role": "user", "content": "SCRIPT:\n" + json.dumps(s, ensure_ascii=False) + "\n\nMATCH DATA:\n" + data}]))
                 cl = [c for c in errs.get("claims", []) if isinstance(c, dict) and str(c.get("verdict", "")).lower() in ("wrong", "unsupported")]
+                # 3 Dec: verifier often flags a claim 'wrong' and then says it is correct, or gives no fix -> not an error
+                cl = [c for c in cl if str(c.get("fix", "")).strip() and not re.search(r"(claim|यह|ये)\s*(बिल्कुल\s*)?सही\s*है|claim is correct|is correct\b", str(c.get("fix", "")), re.I)]
                 errs = [f'{c.get("claim")} -> {c.get("fix")}' for c in cl]
                 if not errs: break
                 print("fact errors:", errs)

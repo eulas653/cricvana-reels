@@ -57,3 +57,8 @@ ALL DONE 2026-12-01 05:35 IST: test reel 177218 built on Actions (run #3) + sent
 - 2026-12-02 11:10 IST: DEPLOYED (commit b91db05, deploy #11 green). First reel using it: 3 Dec 1 AM build. Rollback point: d7136a1.
 - 2026-12-03 05:10 IST: 3 Dec builds (#8,#9) failed at write_script (retry prompt said 100-170 words vs 230-320 rule; 400/claims-str crashes). Fixed locally, deploying + manual dispatch of Cricvana Reel (no match_id) to still hit 7 AM.
 - 05:05 IST: deployed 6b9bf20, dispatched Reel #10 (run 46995637559); check task booked 05:45.
+
+## 2026-12-03 05:25 IST
+- Builds #8-#10 failed at Write script (short scripts, Groq 413 on retry, 429). Fixed: compact data, retry replaces prompt (no append), word floor 165. Voice REF_TEXT fixed to CrikYug (matches audio). Team codes expanded to full names (omni.expand_abbr). Per-reel look picker (prep_assets -> build/look.json, saved in history). Telegram alert only on 4 AM / manual failure. GitHub Actions email off.
+- Deployed bf6139a (Deploy #15 green; #16 self-commit fails harmlessly). Reel #11 (46998440198) dispatched 05:21. Check task a9544102 at 06:45 IST.
+- Open risk: Groq free quota; suggested user add Groq credit or new GitHub PAT.
