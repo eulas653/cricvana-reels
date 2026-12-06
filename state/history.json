@@ -148,5 +148,34 @@
    "captionStyle": 2,
    "whoosh": 2
   }
+ },
+ {
+  "date": "2026-12-07 02:57",
+  "key": "news-141163",
+  "match": "NEWS: Bumrah, Jadeja return for Sri Lanka ODIs",
+  "story_id": 141163,
+  "mode": "news",
+  "title": "🚨 Bumrah की वापसी, Samson बाहर! टीम में बड़ा बदलाव",
+  "hook": "Bumrah वापस, Samson हटे – टीम का नया मोड़!",
+  "images": [
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1140286/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1139985/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1139961/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1138838/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1138805/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1138708/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1138462/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1138453/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1138452/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1138377/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1140286/i.jpg"
+  ],
+  "look": {
+   "hue": 160,
+   "variant": 2,
+   "grade": 0,
+   "captionStyle": 0,
+   "whoosh": 1
+  }
  }
 ]
