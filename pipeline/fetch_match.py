@@ -33,13 +33,21 @@ def main():
     else:
         if done_today >= MAX_PER_DAY:
             print("daily cap reached"); open("build/skip", "w").write("cap"); return
-        # runs at ~1 AM IST: pick the best men's match that finished in the last 30 h (night matches included)
-        mi = pick_match(set(map(str, posted)), max_age_h=30, fallback=False, india_only=True)
+        # India's latest completed match if it ended within ~36 h (IST) and isn't posted yet -> normal match analysis
+        mi = pick_match(set(map(str, posted)), max_age_h=36, fallback=False, india_only=True)
         throwback = False
-        if not mi:  # ⭐ user rule 6 Dec: ONLY Team India, never other teams/leagues. No new India match -> an older India match not yet covered
-            mi = pick_india_throwback(set(map(str, posted))); throwback = bool(mi)
+        if not mi:
+            # ⭐ user rule 6 Dec 2026 (from 7 Dec): every reel = the LATEST Team India (senior men) update. No throwbacks
+            # (pick_india_throwback is kept but no longer used). -> newest unposted Team India story / next-match preview.
+            from news import pick_news
+            story_ids = {h.get("story_id") for h in hist if h.get("story_id")}
+            nb = pick_news(set(map(str, posted)), story_ids)
+            if nb:
+                json.dump(nb, open("build/news.json", "w"), ensure_ascii=False, indent=1)
+                json.dump(nb, open("build/match.json", "w"), ensure_ascii=False, indent=1)  # downstream steps read match.json
+                print("Picked NEWS:", nb["mode"], nb["post_key"], "-", nb["headline"]); return
     if not mi:
-        print("NO_NEW_MATCH"); open("build/skip", "w").write("none"); return
+        print("NO_NEW_MATCH (no India match and no unposted Team India story)"); open("build/skip", "w").write("none"); return
     b = match_bundle(mi)
     if throwback:
         b["throwback"] = True

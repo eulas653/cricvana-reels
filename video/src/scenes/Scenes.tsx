@@ -10,7 +10,9 @@ import {RangeReveal, BurstLines, DashFrame, rampScale} from '../fx/Craft';
 export type Scene = {type: string; narration: string; headline?: string; sub?: string; player?: string; stat?: string; label?: string;
   title?: string; bars?: {label: string; value: number; suffix?: string}[]; question?: string; over?: string; photo?: number; img?: string};
 export type MatchInfo = {team1: string; team2: string; team1_short: string; team2_short: string; desc: string; series: string; status: string; venue: string; format: string;
-  innings: Inn[]};
+  innings: Inn[]; mode?: string; label?: string};
+// 6 Dec 2026: news/preview reels have no scorecard; badge text instead of 'IND vs NZ'
+export const badgeText = (m: MatchInfo) => m.label || (m.mode === 'news' ? 'TEAM INDIA NEWS' : `${m.team1_short} vs ${m.team2_short}`);
 export type Imgs = {match?: string; players: Record<string, string>; flags?: Record<string, string>; action?: string[]};
 
 const Photo: React.FC<{src?: string; tint: string; style?: React.CSSProperties; zoom?: boolean; crop?: boolean; ramp?: boolean}> = ({src, tint, style, zoom = true, crop = false, ramp = false}) => {

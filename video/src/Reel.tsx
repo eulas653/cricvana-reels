@@ -4,7 +4,7 @@ import {C, glow, ORB, TEKO, FPS} from './theme';
 import {Background} from './fx/Background';
 import {Captions, Word} from './Captions';
 import {LineTransition, WhipPan, Ticker, GradeCtx, isWicket} from './fx/Motion';
-import {Hook, Scoreboard, Player, Stats, Twist, Cta, Moment, Scene, MatchInfo, Imgs} from './scenes/Scenes';
+import {Hook, Scoreboard, Player, Stats, Twist, Cta, Moment, Scene, MatchInfo, Imgs, badgeText} from './scenes/Scenes';
 
 export type ReelProps = {
   match: MatchInfo;
@@ -34,7 +34,7 @@ const TopBar: React.FC<{m: MatchInfo; progress: number}> = ({m, progress}) => (
         <div style={{fontFamily: ORB, fontWeight: 900, fontSize: 44, color: '#fff', letterSpacing: 4, textShadow: glow(C.red, 0.5)}}>CRICVANA</div>
       </div>
       <div style={{fontFamily: TEKO, fontSize: 48, color: '#fff', padding: '4px 24px', borderRadius: 14, border: `2px solid ${C.cyan}`, background: '#05060faa', boxShadow: `0 0 20px ${C.cyan}66`}}>
-        {m.team1_short} vs {m.team2_short}
+        {badgeText(m)}
       </div>
     </div>
   </>
@@ -71,7 +71,7 @@ const SceneView: React.FC<{s: Scene; p: ReelProps; i: number; dur: number}> = ({
   let body: React.ReactNode = null;
   switch (s.type) {
     case 'hook': body = <Hook s={s} img={p.images} variant={p.variant || 0} />; break;
-    case 'scoreboard': body = <Scoreboard s={s} m={p.match} img={p.images} variant={(p.variant || 0) + (p.grade || 0)} dur={dur} />; break;
+    case 'scoreboard': body = !p.match.innings.length ? <Twist s={s} variant={(p.variant || 0) + i} /> : <Scoreboard s={s} m={p.match} img={p.images} variant={(p.variant || 0) + (p.grade || 0)} dur={dur} />; break;
     case 'player': body = <Player s={s} img={p.images} i={i} accent={i % 2 ? C.lime : C.gold} variant={p.variant || 0} />; break;
     case 'moment': body = <Moment s={s} img={p.images} accent={[C.gold, C.cyan, C.pink][i % 3]} variant={(p.variant || 0) + i} />; break;
     case 'stats': body = <Stats s={s} accent={accent} variant={(p.variant || 0) + i} m={p.match} img={p.images} />; break;
@@ -135,7 +135,7 @@ export const Reel: React.FC<ReelProps> = (p) => {
       })}
       {p.music ? <Audio src={staticFile(p.music)} volume={(fr) => interpolate(fr, [0, 15, total - 30, total], [0, 0.13, 0.13, 0], {extrapolateRight: 'clamp'})} loop /> : null}
       <TopBar m={p.match} progress={f / total} />
-      <Ticker text={tickerText(p.match)} color={[C.cyan, C.gold, C.lime][(p.variant || 0) % 3]} opacity={tickerOpacity(p, f)} globalFrame={f} total={total} />
+      <Ticker text={tickerText(p.match)} color={[C.cyan, C.gold, C.lime][(p.variant || 0) % 3]} opacity={tickerOpacity(p, f)} globalFrame={f} total={total} tag={p.match.mode ? 'NEWS' : 'MATCH'} />
     </AbsoluteFill>
   );
 };

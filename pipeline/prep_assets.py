@@ -154,8 +154,8 @@ def main():
     rng.shuffle(combos)
     look = next((c for c in combos if all(c[k] != last.get(k) for k in c) and tuple(sorted(c.items())) not in recent), combos[0])
     json.dump(look, open("build/look.json", "w")); print("look:", look)
-    props = dict(match={k: m[k] for k in ["team1", "team2", "team1_short", "team2_short", "desc", "series", "status", "venue", "format"]} |
-                 {"innings": [innings_props(i) for i in m["innings"]]},
+    props = dict(match={k: (m.get(k) or "") for k in ["team1", "team2", "team1_short", "team2_short", "desc", "series", "status", "venue", "format"]} |
+                 {"innings": [innings_props(i) for i in m.get("innings") or []]} | ({"mode": m["mode"]} if m.get("mode") else {}),
                  scenes=s["scenes"], timeline=tl, images=images, music="sfx/music.wav",
                  sfx={"whoosh": ["sfxlib/m1491.mp3", "sfxlib/m1490.mp3", "sfxlib/m1714.mp3", "sfx/whoosh.wav"][look["whoosh"]:] + ["sfxlib/m1491.mp3", "sfxlib/m1490.mp3"],
                       "hit": ["sfxlib/m2182.mp3", "sfxlib/m2198.mp3"], "tick": "sfxlib/m1119.mp3", "glitch": "sfxlib/m2596.mp3"},

@@ -168,7 +168,7 @@ export const ForegroundBokeh: React.FC<{color: string; seed?: string}> = ({color
 };
 
 // ---- Broadcast ticker (marquee) with real match facts
-export const Ticker: React.FC<{text: string; color: string; opacity: number; globalFrame: number; total: number}> = ({text, color, opacity, globalFrame, total}) => {
+export const Ticker: React.FC<{text: string; color: string; opacity: number; globalFrame: number; total: number; tag?: string}> = ({text, color, opacity, globalFrame, total, tag = 'MATCH'}) => {
   if (opacity <= 0) return null;
   const item = `${text}   •   `;
   // no modulo wrap (a wrap would jump): scroll continuously, with enough copies for the whole reel
@@ -182,7 +182,7 @@ export const Ticker: React.FC<{text: string; color: string; opacity: number; glo
         {new Array(copies).fill(item).join('')}
       </div>
       <div style={{position: 'absolute', left: 0, top: 0, bottom: 0, padding: '0 18px', display: 'flex', alignItems: 'center', background: color,
-        fontFamily: TEKO, fontWeight: 700, fontSize: 36, color: '#05060f', letterSpacing: 2}}>MATCH</div>
+        fontFamily: TEKO, fontWeight: 700, fontSize: 36, color: '#05060f', letterSpacing: 2}}>{tag}</div>
     </div>
   );
 };

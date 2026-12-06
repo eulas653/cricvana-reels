@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Img, staticFile} from 'remotion';
 import {C, glow, TEKO, ORB, NOTO} from './theme';
 import {ReelProps} from './Reel';
+import {badgeText} from './scenes/Scenes';
 
 // Reel cover / thumbnail: hero player cut-in, giant hook text, score badge.
 export const Thumb: React.FC<ReelProps & {thumb?: {top?: string; big?: string; player?: string}}> = (p) => {
@@ -18,12 +19,12 @@ export const Thumb: React.FC<ReelProps & {thumb?: {top?: string; big?: string; p
       ) : null}
       <div style={{position: 'absolute', top: 70, left: 0, right: 0, display: 'flex', justifyContent: 'center'}}>
         <div style={{fontFamily: ORB, fontWeight: 900, fontSize: 54, color: '#fff', background: C.red, padding: '12px 40px', borderRadius: 14, boxShadow: glow(C.red, 0.8), letterSpacing: 4}}>
-          {p.match.team1_short} vs {p.match.team2_short}
+          {badgeText(p.match)}
         </div>
       </div>
       {t.top ? <div style={{position: 'absolute', top: 1080, left: 40, right: 40, textAlign: 'center', fontFamily: NOTO, fontWeight: 900, fontSize: 78, color: C.gold, textShadow: '0 6px 0 #000, ' + glow(C.gold, 0.5)}}>{t.top}</div> : null}
       <div style={{position: 'absolute', top: 1200, left: 30, right: 30, textAlign: 'center', fontFamily: TEKO, fontWeight: 700, fontSize: 250, lineHeight: 0.9, color: '#fff', textShadow: `0 10px 0 #000, ${glow(C.pink, 1.3)}`}}>{t.big}</div>
-      <div style={{position: 'absolute', bottom: 70, left: 0, right: 0, textAlign: 'center', fontFamily: ORB, fontWeight: 900, fontSize: 46, color: C.cyan, textShadow: glow(C.cyan, 0.6), letterSpacing: 6}}>CRICVANA ANALYSIS</div>
+      <div style={{position: 'absolute', bottom: 70, left: 0, right: 0, textAlign: 'center', fontFamily: ORB, fontWeight: 900, fontSize: 46, color: C.cyan, textShadow: glow(C.cyan, 0.6), letterSpacing: 6}}>{p.match.mode === 'news' || p.match.mode === 'preview' ? 'CRICVANA NEWS' : 'CRICVANA ANALYSIS'}</div>
     </AbsoluteFill>
   );
 };

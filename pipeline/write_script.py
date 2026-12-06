@@ -35,7 +35,7 @@ overs हमेशा "44.3 ओवर" लिखो (narrator इसे "44 ओ�
 SCHEMA = """JSON:
 {
  "title": "Facebook title, Hinglish (Roman), 45-70 अक्षर, 1-2 emoji, curiosity वाला, clickbait झूठ नहीं",
- "description": "Facebook post caption, Hinglish (Roman script), 450-650 अक्षर, तीन हिस्से खाली लाइन से अलग: (1) पहली लाइन तगड़ा hook — मैच का सबसे बड़ा पल, नाम + नंबर, 1 emoji (🔥/😱) ; (2) 2-4 वाक्य की कहानी — किसने कितने रन/विकेट (गेंदों के साथ), कौन सा पल पलटा, नतीजा कितने रन/विकेट से, series/ranking पर असर अगर data में हो ; (3) आखिरी लाइन comment का सवाल दो खिलाड़ियों/पलों के बीच choice वाला + 👇. नाम सही spelling में (searchable), हर नंबर data से, कोई झूठ/clickbait नहीं, hashtags इसमें मत डालो",
+ "description": "Facebook post caption — सिर्फ यह field Roman script वाली Hinglish में (scenes की narration हमेशा देवनागरी में), 450-650 अक्षर, तीन हिस्से खाली लाइन से अलग: (1) पहली लाइन तगड़ा hook — मैच का सबसे बड़ा पल, नाम + नंबर, 1 emoji (🔥/😱) ; (2) 2-4 वाक्य की कहानी — किसने कितने रन/विकेट (गेंदों के साथ), कौन सा पल पलटा, नतीजा कितने रन/विकेट से, series/ranking पर असर अगर data में हो ; (3) आखिरी लाइन comment का सवाल दो खिलाड़ियों/पलों के बीच choice वाला + 👇. नाम सही spelling में (searchable), हर नंबर data से, कोई झूठ/clickbait नहीं, hashtags इसमें मत डालो",
  "hashtags": ["सिर्फ 3-4 hashtags, सबसे ज़्यादा search/reach वाले: 1) #Cricvana 2) मैच टैग जैसे #INDvNZ 3) इस मैच का सबसे चर्चित खिलाड़ी (#ViratKohli जैसे) 4) बड़ा टैग #Cricket या #TeamIndia — generic spam (#viral #trending #fyp) नहीं"],
  "thumb": {"top": "छोटी लाइन 2-5 शब्द (हिंदी)", "big": "सबसे बड़ा टेक्स्ट 1-3 शब्द, नंबर हो तो बेहतर", "player": "players में से exact नाम"},
  "scenes": [
@@ -49,6 +49,46 @@ SCHEMA = """JSON:
  ]
 }
 scenes 13-17: पहला hook, आखिरी cta, cta से पहले twist। "moment" scenes 6-8 रखो, 2 player scenes, 1-2 stats scenes, मैच के क्रम में, ताकि पूरा मैच cover हो (हर moment अलग पल, अलग photo)। bars में सिर्फ data के नंबर, 2-4 bars, एक ही तरह की चीज़ (सब runs या सब wickets)।"""
+
+NEWS_SYSTEM = """तुम "Cricvana" के head writer हो — Team India (senior men) का Facebook Reels page। आज कोई नया India मैच नहीं हुआ, इसलिए reel Team India की सबसे ताज़ा खबर पर है (या अगले मैच का preview)।
+आवाज़: TV commentator/न्यूज़ एंकर जैसी जोशीली बोलचाल की हिंदी (देवनागरी में)। छोटे बोलने वाले वाक्य (6-14 शब्द), हर वाक्य के बाद "।", ज़ोर पर "!", सस्पेंस पर "..."। कोई "नमस्ते"/greeting नहीं, कोई किताबी या AI जैसे शब्द ("उल्लेखनीय", "महत्वपूर्ण भूमिका", "निष्कर्षतः") नहीं। कोष्ठक () नहीं।
+खिलाड़ियों के नाम और cricket शब्द (squad, ODI, T20I, pacer, opener, all-rounder, workload, World Cup) Latin/English में लिखो ताकि voice सही बोले। नंबर अंकों में।
+टीमों के short नाम (NZ, IND, SL, AUS, SA) narration में कभी नहीं — हमेशा पूरा नाम: भारत, न्यूज़ीलैंड, श्रीलंका, ऑस्ट्रेलिया, साउथ अफ्रीका।
+
+⭐⭐ सच्चाई के नियम (सबसे ज़रूरी):
+- सिर्फ ARTICLE DATA के "facts" में लिखी बातें। कोई भी नंबर, नाम, तारीख, आँकड़ा, कारण या घटना खुद से नहीं जोड़नी। पुराने मैचों के आँकड़े, रिकॉर्ड, "पहली बार" — तभी जब facts में साफ लिखा हो।
+- जो खबर है वही बताओ: किसकी वापसी, कौन बाहर, किसे मौका, कप्तान/उपकप्तान कौन, सीरीज़ कब से — facts के शब्दों के हिसाब से। अंदाज़ा/अफ़वाह को पक्की बात मत बनाओ।
+- यह ताज़ा खबर है: "ताज़ा खबर", "बड़ी खबर" जैसे अंदाज़ में बोलो। "याद है" या पुराने मैच की तरह मत बोलो। मैच का नतीजा/स्कोर नहीं (आज कोई मैच नहीं)।
+- mode "preview" हो तो अगले मैच का preview: कब, कहाँ (venue), कौन से खिलाड़ी देखने लायक, squad की खबर — सब facts से। head-to-head सिर्फ तभी जब facts में हो।
+- राय ठीक है (जैसे "यह फैसला बड़ा है"), लेकिन राय को आँकड़े की तरह मत लिखो।
+
+कहानी का ढाँचा (13-16 scenes, कुल 230-320 शब्द — ⭐ हर scene की narration 2-3 छोटे वाक्य, 16-25 शब्द; एक-एक वाक्य वाले scenes बहुत छोटे हैं और रद्द होंगे; scenes आपस में जुड़े रहें, fact के साथ उसका context/मतलब भी बताओ):
+1) hook (8-14 शब्द): खबर का सबसे चौंकाने वाला हिस्सा सीधे — नाम के साथ, एक खुला सवाल/tension छोड़ो। जैसे अंदाज़: "ताज़ा खबर... Bumrah की वापसी, लेकिन एक बड़ा नाम बाहर!" (कॉपी मत करना)।
+2) moment scenes (8-10): हर एक में खबर का एक अलग fact — "headline" 2-4 शब्द, "player" उस fact वाले खिलाड़ी का exact नाम (players list से), "photo" उस fact/खिलाड़ी की photo का index (images list से, caption देखकर) या -1, "over" field में छोटा tag जैसे "ODI SQUAD", "T20I SQUAD", "INJURY", "13 DEC" (overs नहीं)।
+3) player scenes (2): खबर के दो सबसे बड़े नाम — "stat" में facts से छोटी बात सिर्फ English/अंकों में (जैसे "ODI SQUAD" या "T20I OUT" — देवनागरी नहीं, screen font में नहीं दिखेगी), "label" जैसे COMEBACK / DROPPED / NEW FACE / CAPTAIN।
+4) stats scene (0-1): सिर्फ तब जब facts में तुलना लायक 2-4 असली नंबर हों; वरना stats scene मत डालो। scoreboard scene कभी नहीं।
+5) twist: facts से निकली ऐसी बात जो लोग miss कर देंगे।
+6) cta (आखिरी): दो खिलाड़ियों/फैसलों में से चुनने वाला तीखा सवाल ("Samson को बाहर करना सही या गलत? कमेंट में बताओ!"), फिर "ऐसी ही Team India की हर खबर के लिए Cricvana को फॉलो करो।"; question field में वही सवाल छोटा करके।
+⭐ visual: जिस भी scene में किसी खिलाड़ी की बात हो, उसका "player" field players list के exact नाम से भरो — screen पर उसकी photo दिखेगी।
+लिखने के बाद खुद दोबारा पढ़ो: हर नंबर/नाम/तारीख facts से मिलाओ। सिर्फ valid JSON लौटाओ।"""
+
+NEWS_SCHEMA = """JSON:
+{
+ "title": "Facebook title, Hinglish (Roman), 45-70 अक्षर, 1-2 emoji, खबर पर curiosity, झूठ नहीं",
+ "description": "Facebook post caption — सिर्फ यह field Roman script वाली Hinglish में (scenes की narration हमेशा देवनागरी में), 450-650 अक्षर, तीन हिस्से खाली लाइन से अलग: (1) पहली लाइन तगड़ा hook — खबर का सबसे बड़ा हिस्सा, नाम के साथ, 1 emoji (🚨/🔥) ; (2) 2-4 वाक्य — कौन आया, कौन बाहर, किसे मौका, सीरीज़ कब/कहाँ — सिर्फ facts से ; (3) आखिरी लाइन comment का सवाल (दो विकल्प) + 👇. नाम सही spelling में, कोई झूठ नहीं, hashtags इसमें मत डालो",
+ "hashtags": ["#Cricvana", "#TeamIndia", "खबर के सबसे बड़े खिलाड़ी का tag (#JaspritBumrah जैसे)", "series/मैच tag जैसे #INDvSL — कुल 4, generic spam नहीं"],
+ "thumb": {"top": "छोटी लाइन 2-5 शब्द (हिंदी), जैसे ताज़ा खबर", "big": "सबसे बड़ा टेक्स्ट 1-3 शब्द", "player": "players में से exact नाम"},
+ "scenes": [
+  {"type":"hook","narration":"...","headline":"2-4 शब्द","sub":"2-5 शब्द"},
+  {"type":"moment","narration":"...","headline":"2-4 शब्द","over":"छोटा tag","player":"exact नाम या खाली","photo":0},
+  {"type":"player","player":"exact नाम","narration":"...","stat":"छोटी बात","label":"COMEBACK जैसे"},
+  {"type":"stats","narration":"...","title":"2-3 शब्द","bars":[{"label":"छोटा","value":12,"suffix":""}]},
+  {"type":"twist","narration":"...","headline":"2-4 शब्द"},
+  {"type":"cta","narration":"...","headline":"2-4 शब्द","question":"कमेंट सवाल"}
+ ]
+}
+scenes 13-16 = 1 hook + 8-10 moment + 2 player + 0-1 stats (सिर्फ असली नंबर हों तो) + 1 twist + 1 cta (पहला hook, आखिरी cta, cta से पहले twist; player scenes moments के बीच में)। scoreboard नहीं। कुल narration 230-320 शब्द।"""
+
 
 VERIFY = """तुम एक सख्त cricket fact-checker हो। SCRIPT की हर narration, headline, stat, bar, title, description, thumb की हर factual बात (नंबर, नाम, over, स्कोर, किसने क्या किया, नतीजा) को MATCH DATA से मिलाओ।
 ध्यान: partnership किस wicket के लिए थी, स्कोर उस समय क्या था, किस टीम ने रन बनाए/दिए — इन्हें बहुत ध्यान से जाँचो।
@@ -118,7 +158,16 @@ def start_score(i, w):
     return f'{f["score"]}/{w-1} ({f["over"]} ov)' if f else "?"
 
 
+def compact_news(m):
+    """News/preview data for the writer: only the article facts + who is in it + photo captions."""
+    return dict(mode=m.get("mode"), headline=m.get("headline"), published=m.get("date"), context=m.get("context"),
+                facts=m.get("facts", []), next_match=m.get("next_match") if m.get("mode") == "preview" else None,
+                players=[p["name"] for p in m["players"]],
+                images=[f'{i}: {a["caption"][:80]}' for i, a in enumerate(m.get("action_images", []))][:12])
+
+
 def compact(m):
+    if m.get("mode") in ("news", "preview"): return compact_news(m)
     inn = []
     for i in m["innings"]:
         inn.append(dict(team=i["team"], score=f'{i["runs"]}/{i["wickets"]} ({i["overs"]} ov)', run_rate=i["run_rate"],
@@ -134,6 +183,7 @@ def compact(m):
                 action_images=[f'{i}: {a["caption"][:70]}' for i, a in enumerate(m.get("action_images", []))][:18], innings=inn)
 
 
+_EXTRA = {}  # 6 Dec: news mode sets reasoning_effort=low for gpt-oss (Groq free TPM 8000 cut the output when reasoning ran long)
 _DEAD = set()  # 3 Dec 06:00: models whose daily quota is gone (skip instantly)
 
 
@@ -142,13 +192,13 @@ def _groq(model, messages):
     for _ in range(8):
         r = requests.post("https://api.groq.com/openai/v1/chat/completions",
                           headers={"Authorization": f'Bearer {os.environ["GROQ_API_KEY"]}'},
-                          json={"model": model, "messages": messages,
+                          json={"model": model, "messages": messages, **(_EXTRA if "gpt-oss" in model else {}),
                                 "temperature": 0.8, "response_format": {"type": "json_object"}}, timeout=180)
         if r.status_code == 400:
             print(model, "400:", r.text[:200])
             r = requests.post("https://api.groq.com/openai/v1/chat/completions",
                               headers={"Authorization": f'Bearer {os.environ["GROQ_API_KEY"]}'},
-                              json={"model": model, "messages": messages, "temperature": 0.7}, timeout=180)
+                              json={"model": model, "messages": messages, **(_EXTRA if "gpt-oss" in model else {}), "temperature": 0.7}, timeout=180)
         if r.status_code != 429: break
         wait = float(r.headers.get("retry-after", 30)); print(model, "429, retry-after", wait)
         if wait > 150: _DEAD.add(model); raise RuntimeError(f"{model} daily limit reached")
@@ -213,22 +263,71 @@ def fix_mixed_script(s, m):
     return walk(s)
 
 
-def validate(s, m):
+def validate(s, m, strict=False):
     s = fix_mixed_script(s, m)
     names = [p["name"] for p in m["players"]]
+    if not m.get("innings"):  # news/preview: no scorecard -> scoreboard scenes are impossible, drop them; stats need real bars
+        s["scenes"] = [x for x in s.get("scenes", []) if x.get("type") != "scoreboard" and
+                       not (x.get("type") == "stats" and not any(isinstance(b.get("value"), (int, float)) for b in x.get("bars") or []))]
+        for x in s["scenes"]:
+            if x.get("type") == "moment" and re.fullmatch(r"\d+(\.\d)?", str(x.get("over", "")).strip()): x["over"] = ""
+            mo = re.fullmatch(r"(\d+)\s+([A-Za-z]+)", str(x.get("over", "")).strip())
+            if mo: x["over"] = f"{mo.group(2).upper()} {mo.group(1)}"  # '13 DEC' would render as '13 DEC OV'
+            if re.search(r"[\u0900-\u097F]", str(x.get("over", ""))): x["over"] = ""
+            if x.get("type") == "player" and re.search(r"[\u0900-\u097F]", str(x.get("stat", ""))):  # stat font has no Devanagari
+                x["stat"] = re.sub(r"\s+", " ", re.sub(r"[\u0900-\u097F]+", "", str(x["stat"]))).strip() or ""
+            if re.search(r"injur", str(x.get("over", "")), re.I) and not re.search(r"चोट|injur|ruled out", x.get("narration", ""), re.I): x["over"] = ""
+            if x.get("type") in ("moment", "twist", "stats") and not x.get("player"):  # show the face of the player the line talks about
+                txt = x.get("narration", "") + " " + str(x.get("headline", ""))
+                def named(n):
+                    if n in txt or n.split()[0] in txt: return True
+                    sur = n.split()[-1]  # surname alone only if no other first name stands before it (Mayank Yadav != Kuldeep Yadav)
+                    return bool(re.search(r"\b" + re.escape(sur) + r"\b", txt)) and \
+                        not any(mm.group(1) != n.split()[0] for mm in re.finditer(r"\b([A-Z][a-z]+)\s+" + re.escape(sur) + r"\b", txt))
+                hit = [n for n in names if named(n)]
+                if hit: x["player"] = hit[0]
     sc = s["scenes"]
     assert 10 <= len(sc) <= 18 and sc[0]["type"] == "hook" and sc[-1]["type"] == "cta", "bad scene order"
     for x in sc:
         assert x.get("narration"), "empty narration"
         if x.get("player") and x["player"] not in names:
             sur = x["player"].split()[-1]
-            x["player"] = next((n for n in names if sur in n), "" if x["type"] == "moment" else names[0])
+            ini = x["player"].strip()[:1].lower()  # 6 Dec: same surname alone is not enough (Mayank Yadav must not become Kuldeep Yadav)
+            x["player"] = next((n for n in names if sur in n and (len(x["player"].split()) == 1 or n[:1].lower() == ini)), "" if x["type"] in ("moment", "twist", "stats") else names[0])
     assert len(sc[0]["narration"].split()) <= 24, "hook too long"
     words = sum(len(x["narration"].split()) for x in sc)
     assert 140 <= words <= 360, f"narration words {words}"  # target 230-320; floor lowered 3 Dec so a short script never kills the daily reel
     assert devanagari_ok(s), "narration must be in Devanagari"
+    if not m.get("innings") and strict:  # news quality floor only on the writer's first tries (last try may pass shorter: never skip a day)
+        assert words >= 200, f"news narration words {words}: 230-320 चाहिए, हर scene 15-25 शब्द लिखो"
+    if not m.get("innings"):
+        assert "याद है" not in " ".join(x["narration"] for x in sc), "news reel: 'याद है' मत लिखो, यह ताज़ा खबर है"
+        tags = [t if str(t).startswith("#") else "#" + str(t) for t in s.get("hashtags", []) if str(t).strip()]
+        for t in ("#TeamIndia", "#Cricvana"):
+            if t.lower() not in [x.lower() for x in tags]: tags.insert(0, t)
+        s["hashtags"] = tags[:4]
     s.setdefault("thumb", {}).setdefault("big", sc[0].get("headline", ""))
     if s["thumb"].get("player") not in names: s["thumb"]["player"] = names[0]
+    return s
+
+
+DESC_FIX = """Write a Facebook post caption for the Cricvana (Team India) page in Hinglish using ONLY Roman/Latin script (no Devanagari at all), 480-640 characters.
+Three parts separated by a blank line: (1) one hook line with the biggest part of the news, player name, 1 emoji (🚨 or 🔥); (2) 2-4 sentences: who is back, who is out, who got a chance, when/where the series starts — retell ONLY what the SCRIPT narration says (it is fact-checked), cross-check every name against ARTICLE FACTS (careful: ODI squad vs T20I squad are different lists), no invented numbers, no extra names; (3) last line: a comment question with two options + 👇. No hashtags.
+Return JSON: {"description": "..."}"""
+
+
+def news_description(s, data, fn):
+    """News mode: the writer often returns a short or Devanagari caption -> one small call rewrites it (Roman Hinglish, 450-650 chars)."""
+    d = s.get("description", "")
+    ok = lambda t: 430 <= len(t) <= 700 and len(re.findall(r"[\u0900-\u097F]", t)) < 0.05 * max(1, len(t))
+    if ok(d): return s
+    for f in (fn, groq_qwen, cloudflare):
+        try:
+            nd = parse(f([{"role": "system", "content": DESC_FIX}, {"role": "user", "content": "SCRIPT TITLE: " + s.get("title", "") + "\nSCRIPT NARRATION: " + " ".join(x.get("narration", "") for x in s.get("scenes", [])) + "\nCURRENT CAPTION: " + d + "\n\nARTICLE FACTS:\n" + data}])).get("description", "")
+            if ok(nd) or (len(nd) >= 350 and len(re.findall(r"[\u0900-\u097F]", nd)) < 0.05 * len(nd)):
+                s["description"] = nd.strip(); print("description rewritten:", len(nd), "chars"); return s
+        except Exception as e:
+            print("description fix failed", f.__name__, e)
     return s
 
 
@@ -238,8 +337,11 @@ def main():
     avoid = [h.get("title", "") + " | " + h.get("hook", "") for h in hist[-20:]]
     data = json.dumps(compact(m), ensure_ascii=False, separators=(",", ":"))  # 3 Dec: compact so Groq free tier never hits 413
     avoid = avoid[-8:]
-    msgs = [{"role": "system", "content": SYSTEM},
-            {"role": "user", "content": SCHEMA + "\n\nAVOID (पुराने videos, इनसे अलग लिखो):\n" + "\n".join(avoid) + "\n\nMATCH DATA:\n" + data}]
+    is_news = m.get("mode") in ("news", "preview")
+    if is_news: _EXTRA["reasoning_effort"] = "low"
+    msgs = [{"role": "system", "content": NEWS_SYSTEM if is_news else SYSTEM},
+            {"role": "user", "content": (NEWS_SCHEMA if is_news else SCHEMA) + "\n\nAVOID (पुराने videos, इनसे अलग लिखो):\n" + "\n".join(avoid) +
+             ("\n\nARTICLE DATA (MATCH DATA = यही; सिर्फ इसके facts):\n" if is_news else "\n\nMATCH DATA:\n") + data}]
     last = None
     def vfn(mm):
         try: return groq(mm)
@@ -250,11 +352,12 @@ def main():
             s = None; m2 = list(msgs)
             for tr in range(3):
                 try:
-                    s = validate(parse(fn(m2)), m); break
+                    s = validate(parse(fn(m2)), m, strict=(tr < 2)); break
                 except Exception as ve:
                     print("  validate retry", tr, ve)
                     m2 = msgs[:1] + [{"role": "user", "content": msgs[1]["content"] + f"\n\nपिछला जवाब रद्द हुआ: {ve}. नियम: scenes की सूची, पहला type=hook, आखिरी type=cta, पूरी narration देवनागरी में (नाम/cricket शब्द Latin), सभी scenes की narration मिलाकर कुल 230-320 शब्द (13-17 scenes, हर scene 12-28 शब्द; पहली बार से लंबा लिखो अगर कम पड़ा), JSON के top level पर \"scenes\" key। दोबारा सिर्फ valid JSON दो।"}]
             if s is None: raise AssertionError("validation failed 3x")
+            if is_news: s = news_description(s, data, fn)  # before fact-check, so the verifier checks the caption too
             for k in range(3):
                 errs = parse(vfn([{"role": "system", "content": VERIFY},
                                  {"role": "user", "content": "SCRIPT:\n" + json.dumps(s, ensure_ascii=False) + "\n\nMATCH DATA:\n" + data}]))
@@ -276,6 +379,7 @@ def main():
                                        {"role": "user", "content": f"ये नंबर MATCH DATA में नहीं हैं, इन्हें हटाओ या सही करो: {bad}\n\nSCRIPT:\n" + json.dumps(s, ensure_ascii=False) + "\n\nMATCH DATA:\n" + data}])), m)
                 bad = bad_numbers(s, data)
                 assert not bad, f"still unverified numbers {bad}"
+            if is_news: s = news_description(s, data, vfn)
             s["_verified"] = True
             json.dump(s, open("build/script.json", "w"), ensure_ascii=False, indent=1)
             print("Script via", fn.__name__, "-", s["title"]); return
