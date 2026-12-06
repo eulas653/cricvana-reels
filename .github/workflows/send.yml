@@ -45,7 +45,9 @@ jobs:
 
       - name: Send to Telegram
         if: steps.gate.outputs.go == 'true'
-        run: python pipeline/send_telegram.py
+        run: |
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          python pipeline/send_telegram.py
 
       - name: Mark sent
         if: steps.gate.outputs.go == 'true'

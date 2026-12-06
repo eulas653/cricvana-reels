@@ -62,3 +62,40 @@ ALL DONE 2026-12-01 05:35 IST: test reel 177218 built on Actions (run #3) + sent
 - Builds #8-#10 failed at Write script (short scripts, Groq 413 on retry, 429). Fixed: compact data, retry replaces prompt (no append), word floor 165. Voice REF_TEXT fixed to CrikYug (matches audio). Team codes expanded to full names (omni.expand_abbr). Per-reel look picker (prep_assets -> build/look.json, saved in history). Telegram alert only on 4 AM / manual failure. GitHub Actions email off.
 - Deployed bf6139a (Deploy #15 green; #16 self-commit fails harmlessly). Reel #11 (46998440198) dispatched 05:21. Check task a9544102 at 06:45 IST.
 - Open risk: Groq free quota; suggested user add Groq credit or new GitHub PAT.
+
+## 2026-12-03 05:50 IST
+- Reel #10 and #11 both failed at Write script: gpt-oss-120b daily quota gone (429 retry-after ~2000s), qwen verifier gave 'wrong' verdicts whose fix said "claim सही है" (false positive), Cloudflare scripts 157/102 words.
+- Fixed write_script.py: _DEAD cache skips exhausted models instantly, verifier ignores claims with empty fix or fix saying 'सही है'/'is correct', word floor 140, CF max_tokens 4096.
+- Deployed 5d5134b (Deploy #17 green; #18 harmless fail). Reel #12 (47002210826) dispatched 05:48 IST. Check task a9544102 at 06:45 IST now watches #12 (sends send.yml if 7 AM send missed it).
+
+## 2026-12-03 06:45 IST
+- Reel #12 (47002210826) GREEN (34m, artifact 35.5 MB, key 151374). state/pending.json date 2026-12-03 sent=false. The 5d5134b write_script fix worked.
+- Send crons (~6:35, 7:10 IST) had not run yet at 06:45 (GitHub delay). Follow-up task b7837802 at 07:45 IST checks sent flag; if still unsent it dispatches send.yml via cricvana-setup browser.
+
+## 2026-12-03 07:50 IST
+- Send crons (~6:35, 7:10) never ran by 07:45 (no Dec 3 send run). Manually dispatched send.yml via cricvana-setup browser: Send #7 (run 47018239122) GREEN in 25s. pending.json now sent=true ("reel sent" commit 07:45). Reel #12 (key 151374) delivered to Telegram, ~45 min late. Browser use 3 Dec: 4/5.
+- Note: GitHub scheduled send crons unreliable/late; raw.githubusercontent caches ~5 min, verify via api.github.com contents endpoint.
+
+## 2026-12-03 evening brief note (pending for 5 AM / 11 AM tasks)
+- TODO before 12 Dec 1 AM build: 'preview' script type still NOT built. 12 Dec reel should be India v Sri Lanka 1st ODI preview (match 13 Dec, 2 PM IST; verify venue from Cricbuzz).
+- Non-India days 4-12 Dec, verified fixtures: SA v BAN 2nd ODI 4 Dec (Gqeberha), 3rd ODI 7 Dec (Cape Town), Australia v New Zealand 1st Test, Perth Stadium, 9-13 Dec (marquee: best viral pick for 10-12 Dec day reels), SA v BAN T20Is 10 & 12 Dec.
+
+## 2026-12-04 05:05 IST
+- 4 Dec reel built: Reel #14 green (key 175360), pending sent=false. #15 (3:40 retry) failed, harmless. Send crons unreliable (ran 9 AM on Dec 3); check task booked 06:50 IST to dispatch send.yml if unsent. No new code to deploy.
+
+## 2026-12-04 06:55 IST
+- 4 Dec pending sent=false at 06:50 (send crons hadn't run). Manually dispatched send.yml via cricvana-setup browser: Send #10 (run 47242644952) GREEN in ~42s. pending.json now sent=true. Reel #14 (key 175360) delivered on time.
+
+## 2026-12-04 11:05 IST
+- Style task: no new code this run (pipeline stable after 4 Dec reel; avoided untested changes). Nothing to deploy. Next: score bug lower third, Manhattan.
+
+## 2026-12-05 11:00 IST
+- Style task: no new code this run; pipeline stable, nothing untested deployed. Next: score bug lower third, Manhattan.
+
+## 2026-12-06 07:10 IST (user angry: ILT20 Klaasen reel, "sirf 42 gend me 59")
+- ⭐ USER RULE: reels ONLY about Team India (senior men). No other teams/leagues ever. Removed non-India fallback in fetch_match.py.
+- No new India match -> pick_india_throwback(): newest India senior men's completed match (Cricbuzz /cricket-team/india/2/results, skip abandoned & HK Sixes) not yet posted; match.json throwback=true + match_date_ist; prompt speaks it as "याद है वो मैच" (no "कल").
+- ⭐ VIRAL rule: write_script.viral_moments() lists only truly exceptional feats (T20 50+@SR170/80+, ODI 100/50+@130, Test 100/5w, 4w, close finish, huge margin). Hype words only for these; hook/thumb from biggest viral moment; India angle central.
+- send_telegram.py: compress to <48 MB before sendVideo (5 Dec reel failed 413, never delivered). send.yml ensures ffmpeg.
+- Preview script type for 12 Dec (India v SL 1st ODI 13 Dec) still TODO; throwback covers until then.
+- 07:05 IST: user: more visuals, show photo of every player talked about, any source (BCCI/Cricbuzz) ok. match_bundle now up to 10 players with faces (India first), 18 action photos; prompt: fill "player" on every scene naming a player. Throwback picker scores India win/close finish/India feats. Today's redo: reel.yml match_id=161256 (2nd ODI, India won by 4 runs DLS).

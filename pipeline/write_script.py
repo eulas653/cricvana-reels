@@ -22,6 +22,13 @@ over "16.4" का मतलब 17वाँ over, wicket गिरने का 
 लंबाई: पूरा analysis, 230-320 शब्द (लगभग 1.5-2 मिनट) — दोनों पारियों की कहानी, turning points, कौन सा फैसला/ओवर भारी पड़ा, खिलाड़ियों का असर, और आगे series पर क्या मतलब। हर scene 12-28 शब्द। scenes के बीच बात जुड़ी रहे (एक कहानी की तरह), अलग-अलग टुकड़े नहीं।
 overs हमेशा "44.3 ओवर" लिखो (narrator इसे "44 ओवर 3 गेंद" बोलेगा), economy/run rate के साथ "ओवर" शब्द मत जोड़ो। भाषा commentator जैसी: "दशमलव", "पॉइंट" जैसे गणित वाले शब्द narration में मत लिखो।
 ⭐ Narration TV commentator जैसी (voice इसी से बनती है): छोटे-छोटे बोलने वाले वाक्य (6-14 शब्द), हर वाक्य के बाद पूर्ण विराम "।", ज़ोर वाली जगह "!" और सस्पेंस पर "..."; लंबे जोड़-तोड़ वाले वाक्य और कोष्ठक () नहीं; हर scene की narration पिछली से जुड़ कर बहे (जैसे "और फिर...", "लेकिन असली कहानी तो यहाँ से शुरू हुई।"); बोलचाल की हिंदी, किताबी शब्द नहीं; abbreviation बोलने लायक लिखो (PotM नहीं, "प्लेयर ऑफ द मैच")। टीमों के short नाम (NZ, IND, AUS, SA, SL) narration में कभी नहीं — हमेशा पूरा नाम: न्यूज़ीलैंड, भारत, ऑस्ट्रेलिया, साउथ अफ्रीका, श्रीलंका।
+⭐⭐ VIRAL नियम (user 6 Dec 2026, सबसे ज़रूरी):
+- Cricvana सिर्फ Team India का page है: पूरी कहानी भारत की नज़र से — भारतीय खिलाड़ी केंद्र में, सामने वाली टीम सिर्फ context के लिए।
+- सिर्फ वही पल चुनो जो सच में viral हों: MATCH DATA की "viral_moments" list से। hook, thumb.big और description की पहली लाइन हमेशा viral_moments के सबसे बड़े पल से।
+- साधारण आँकड़े को कभी hype मत करो: "सिर्फ X गेंदों में", "तूफानी", "ठोके", "धमाका" जैसे शब्द तभी जब वह viral_moments में हो। जैसे T20 में 42 गेंद पर 59 साधारण है — उसे "सिर्फ" कहना गलत और शर्मनाक है।
+- अगर viral_moments खाली या कमज़ोर है तो hook मैच के नतीजे/tension (करीबी मुकाबला, collapse, बड़ा फैसला) से बनाओ, किसी औसत पारी से नहीं।
+- ⭐ visual: जिस भी scene में किसी खिलाड़ी की बात हो (moment, twist, stats भी), उसका "player" field players list के exact नाम से भरो — screen पर उसकी photo दिखेगी। हर moment का "photo" index उसी पल/खिलाड़ी की action photo का दो।
+- MATCH DATA में "throwback" true हो तो यह पुराना मैच है (match_date): "कल"/"आज" मत कहो; "याद है वो मैच..." जैसे अंदाज़ में, तारीख/series बताकर।
 लिखने के बाद खुद दोबारा पढ़ो: हर नंबर/नाम data से मिलाओ, AVOID list जैसा कुछ न दोहराओ, भाषा इंसानी रखो।
 सिर्फ valid JSON लौटाओ।"""
 
@@ -77,6 +84,34 @@ def key_facts(m):
     return f
 
 
+def viral_moments(m):
+    """Programmatic list of truly exceptional performances (user 6 Dec: only hype what is really viral)."""
+    fmt = (m.get("format") or "").upper(); out = []
+    t20 = fmt in ("T20", "T20I"); odi = fmt == "ODI"
+    for i in m["innings"]:
+        for b in i["batting"]:
+            r, bl = b["runs"] or 0, b["balls"] or 0
+            sr = 100 * r / bl if bl else 0
+            if (t20 and ((r >= 50 and sr >= 170) or r >= 80 or (r >= 30 and sr >= 220))) or \
+               (odi and (r >= 100 or (r >= 50 and sr >= 130))) or (not t20 and not odi and (r >= 100 or (r >= 50 and sr >= 90))):
+                out.append(f'{b["name"]} ({i["team"]}) {r} off {bl} balls, {b["sixes"]} sixes, SR {sr:.0f}')
+        for w in i["bowling"]:
+            wk = w["wickets"] or 0
+            try: ov = float(w["overs"] or 0)
+            except Exception: ov = 0
+            eco = (w["runs"] or 0) / ov if ov else 99
+            if (t20 and (wk >= 4 or (wk >= 3 and eco <= 6.5))) or (odi and (wk >= 4 or (wk >= 3 and eco <= 4))) or (not t20 and not odi and wk >= 5):
+                out.append(f'{w["name"]} took {wk}/{w["runs"]} in {w["overs"]} overs (bowling at {i["team"]})')
+    st = (m.get("status") or "").lower()
+    import re as _re
+    mo = _re.search(r"won by (\d+) (run|wkt)", st)
+    if mo and ((mo.group(2) == "run" and int(mo.group(1)) <= 12) or (mo.group(2) == "wkt" and int(mo.group(1)) <= 2)):
+        out.append(f'close finish: {m.get("status")}')
+    if mo and mo.group(2) == "run" and int(mo.group(1)) >= 150:
+        out.append(f'huge margin: {m.get("status")}')
+    return out
+
+
 def start_score(i, w):
     if w == 1: return "0/0"
     f = next((x for x in i["fall_of_wickets"] if x["n"] == w - 1), None)
@@ -93,9 +128,10 @@ def compact(m):
                         partnerships=[f'wicket {p["wicket"]} stand: {p["pair"]} {p["runs"]} runs ({p["balls"]} balls), started at {start_score(i, p["wicket"])}' for p in i.get("partnerships", [])]))
     return dict(match=f'{m["team1"]} vs {m["team2"]}, {m["desc"]}, {m["series"]}', format=m["format"], venue=m["venue"],
                 state=m["state"], status=m["status"], toss=m["toss"], player_of_match=m["potm"],
-                players=[p["name"] for p in m["players"]], key_facts=key_facts(m),
+                players=[p["name"] for p in m["players"]], key_facts=key_facts(m), viral_moments=viral_moments(m),
+                throwback=bool(m.get("throwback")), match_date=m.get("match_date_ist", ""),
                 key_moments=m.get("key_moments", []), expert_summary=m.get("expert_summary", ""),
-                action_images=[f'{i}: {a["caption"][:70]}' for i, a in enumerate(m.get("action_images", []))][:14], innings=inn)
+                action_images=[f'{i}: {a["caption"][:70]}' for i, a in enumerate(m.get("action_images", []))][:18], innings=inn)
 
 
 _DEAD = set()  # 3 Dec 06:00: models whose daily quota is gone (skip instantly)

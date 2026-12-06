@@ -97,6 +97,35 @@ def is_india_senior_men(mi):
     return is_mens(mi) and not is_a_team(mi) and "India" in (mi["team1"]["teamName"], mi["team2"]["teamName"])
 
 
+def india_results():
+    """Senior India men's completed matches, newest first (Cricbuzz team results page)."""
+    txt = _next_text(BASE + "/cricket-team/india/2/results")
+    seen, out = set(), []
+    for mi in _objects_after(txt, "matchInfo"):
+        if not isinstance(mi, dict) or "matchId" not in mi or mi["matchId"] in seen: continue
+        seen.add(mi["matchId"])
+        if not is_india_senior_men(mi) or mi.get("state") != "Complete": continue
+        st = (mi.get("status") or "").lower(); ser = (mi.get("seriesName") or "").lower()
+        if "abandon" in st or "no result" in st or "sixes" in ser: continue
+        out.append(mi)
+    return out
+
+
+def pick_india_throwback(posted_ids):
+    """User rule (6 Dec 2026): reels ONLY about Team India. On days with no new India match,
+    pick the newest India senior men's match not yet made into a reel."""
+    cands = [mi for mi in india_results() if post_key(mi) not in posted_ids][:6]
+    if not cands: return None
+    try:  # most viral first: India win, close finish, India players' exceptional feats
+        from write_script import viral_moments
+        def score(mi):
+            st = (mi.get("status") or "").lower(); v = viral_moments(match_bundle(mi))
+            return 4 * st.startswith("india won") + 3 * any(x.startswith("close finish") for x in v) + 2 * sum("(India)" in x or "bowling at New" in x or "India" not in x for x in v) - cands.index(mi) * 0.5
+        return max(cands, key=score)
+    except Exception as e:
+        print("throwback scoring failed", e); return cands[0]
+
+
 def series_video_images(mi):
     """Extra real match photos: thumbnails of this match's highlight videos on the series videos page."""
     try:
@@ -235,11 +264,14 @@ def match_bundle(mi):
     potm = header.get("playersOfTheMatch", [])
     key_ids = []
     for p in potm: key_ids.append((p["id"], p["name"], p.get("faceImageId")))
-    for b in bats[:3] + bowls[:2]:
+    # 6 Dec (user: jis khiladi ki baat ho uski photo dikhao): up to 10 players, India first
+    notable = [b for b in bats if b["runs"] >= 25][:6] + [b for b in bowls if b["wickets"] >= 2][:5] + bats[:3] + bowls[:2]
+    notable.sort(key=lambda b: 0 if (b.get("team") == "India" or (b.get("team_bowled_at") and b.get("team_bowled_at") != "India")) else 1)
+    for b in notable:
         if b["id"] not in [k[0] for k in key_ids]:
             key_ids.append((b["id"], b["name"], None))
     players = []
-    for pid, name, face in key_ids[:5]:
+    for pid, name, face in key_ids[:10]:
         face = face or player_face(pid)
         players.append(dict(id=pid, name=name, face=img_url(face) if face else None))
     moments, wrap = key_moments(mi["matchId"])
@@ -248,7 +280,7 @@ def match_bundle(mi):
         iid = v.get("imageId") or v.get("imageID")
         if iid: action.append(dict(img=img_url(iid, "1080x608"), caption=_clean(v.get("headline") or v.get("title") or "")[:200]))
     return dict(
-        key_moments=moments, expert_summary=wrap, action_images=(action + series_video_images(mi))[:10],
+        key_moments=moments, expert_summary=wrap, action_images=(action + series_video_images(mi))[:18],
         match_id=mi["matchId"], post_key=post_key(mi), state=mi.get("state"), live_status=mi.get("status"), series=mi.get("seriesName"), desc=mi.get("matchDesc"), format=mi.get("matchFormat"),
         team1=mi["team1"]["teamName"], team2=mi["team2"]["teamName"],
         team1_short=mi["team1"]["teamSName"], team2_short=mi["team2"]["teamSName"],
