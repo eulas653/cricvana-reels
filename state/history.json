@@ -126,5 +126,27 @@
    "captionStyle": 0,
    "whoosh": 3
   }
+ },
+ {
+  "date": "2026-12-06 07:42",
+  "key": "161256",
+  "match": "New Zealand vs India 2nd ODI",
+  "title": "Rain ने India को 4 रन से जीत दिली! 😱 DLS का खेल",
+  "hook": "बारिश रुक गई, अब सिर्फ 4 रन बाकी!",
+  "images": [
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1117696/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1117665/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1117338/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1117681/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1117795/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1117768/i.jpg"
+  ],
+  "look": {
+   "hue": 35,
+   "variant": 1,
+   "grade": 2,
+   "captionStyle": 2,
+   "whoosh": 2
+  }
  }
 ]
