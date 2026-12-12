@@ -8,19 +8,19 @@
   "state": "Stumps"
  },
  {
-  "id": 167427,
-  "match": "Melbourne Renegades vs Perth Scorchers",
-  "desc": "1st Match",
+  "id": 175440,
+  "match": "Dubai Capitals vs MI Emirates",
+  "desc": "28th Match",
   "format": "T20",
-  "start_ist": "2026-12-12 15:20",
+  "start_ist": "2026-12-13 15:30",
   "state": "Preview"
  },
  {
-  "id": 175430,
-  "match": "Abu Dhabi Knight Riders vs Desert Vipers",
-  "desc": "27th Match",
+  "id": 175443,
+  "match": "Desert Vipers vs Gulf Giants",
+  "desc": "29th Match",
   "format": "T20",
-  "start_ist": "2026-12-12 20:00",
+  "start_ist": "2026-12-13 20:00",
   "state": "Preview"
  }
 ]
