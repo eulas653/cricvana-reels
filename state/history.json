@@ -319,5 +319,25 @@
    "captionStyle": 0,
    "whoosh": 1
   }
+ },
+ {
+  "date": "2026-12-15 03:17",
+  "key": "preview-151624",
+  "match": "NEWS: Stats: SL scale another big chase; more records for Kohli-Rohit",
+  "story_id": 141265,
+  "mode": "preview",
+  "title": "🚨 भारत बनाम श्रीलंका 2nd ODI Preview – नया फ़ॉर्मेट प्लान!",
+  "hook": "ताज़ा खबर – भारत का अगला ODI, लेकिन चयन में बड़ा मोड़, कौन बनेगा स्टार?",
+  "images": [
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1147976/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1147847/i.jpg"
+  ],
+  "look": {
+   "hue": 90,
+   "variant": 2,
+   "grade": 1,
+   "captionStyle": 2,
+   "whoosh": 3
+  }
  }
 ]
