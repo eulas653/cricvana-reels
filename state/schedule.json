@@ -1,10 +1,18 @@
 [
  {
-  "id": 167431,
-  "match": "Brisbane Heat vs Sydney Sixers",
-  "desc": "2nd Match",
+  "id": 167440,
+  "match": "Sydney Thunder vs Adelaide Strikers",
+  "desc": "3rd Match",
   "format": "T20",
-  "start_ist": "2026-12-15 13:45",
+  "start_ist": "2026-12-16 13:45",
+  "state": "Preview"
+ },
+ {
+  "id": 175460,
+  "match": "Gulf Giants vs Abu Dhabi Knight Riders",
+  "desc": "Qualifier 1",
+  "format": "T20",
+  "start_ist": "2026-12-16 20:00",
   "state": "Preview"
  }
 ]
