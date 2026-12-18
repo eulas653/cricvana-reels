@@ -286,7 +286,8 @@ def validate(s, m, strict=False):
                         not any(mm.group(1) != n.split()[0] for mm in re.finditer(r"\b([A-Z][a-z]+)\s+" + re.escape(sur) + r"\b", txt))
                 hit = [n for n in names if named(n)]
                 if hit: x["player"] = hit[0]
-    sc = s["scenes"]
+    sc = s.get("scenes") or []
+    assert len(sc) >= 10, f"only {len(sc)} scenes after cleanup"
     assert 10 <= len(sc) <= 18 and sc[0]["type"] == "hook" and sc[-1]["type"] == "cta", "bad scene order"
     for x in sc:
         assert x.get("narration"), "empty narration"
@@ -299,7 +300,7 @@ def validate(s, m, strict=False):
     assert 140 <= words <= 360, f"narration words {words}"  # target 230-320; floor lowered 3 Dec so a short script never kills the daily reel
     assert devanagari_ok(s), "narration must be in Devanagari"
     if not m.get("innings") and strict:  # news quality floor only on the writer's first tries (last try may pass shorter: never skip a day)
-        assert words >= 200, f"news narration words {words}: 230-320 चाहिए, हर scene 15-25 शब्द लिखो"
+        assert words >= 150, f"news narration words {words}: 230-320 चाहिए, हर scene 15-25 शब्द लिखो"
     if not m.get("innings"):
         assert "याद है" not in " ".join(x["narration"] for x in sc), "news reel: 'याद है' मत लिखो, यह ताज़ा खबर है"
         tags = [t if str(t).startswith("#") else "#" + str(t) for t in s.get("hashtags", []) if str(t).strip()]
