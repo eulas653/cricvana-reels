@@ -420,5 +420,25 @@
    "captionStyle": 0,
    "whoosh": 1
   }
+ },
+ {
+  "date": "2026-12-20 02:28",
+  "key": "news-141360",
+  "match": "NEWS: Gill, Kohli tons fire India to 2-1 series win",
+  "story_id": 141360,
+  "mode": "news",
+  "title": "🚨 Gill‑Kohli के दो शतक, भारत की जीत में नया मोड़!",
+  "hook": "Shubman Gill और Virat Kohli की 273‑रन साझेदारी—जीत की असली चाबी!",
+  "images": [
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1150773/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1150773/i.jpg"
+  ],
+  "look": {
+   "hue": 160,
+   "variant": 1,
+   "grade": 3,
+   "captionStyle": 2,
+   "whoosh": 3
+  }
  }
 ]
