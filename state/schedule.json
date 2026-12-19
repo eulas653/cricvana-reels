@@ -5,7 +5,7 @@
   "desc": "2nd Test",
   "format": "TEST",
   "start_ist": "2026-12-17 06:00",
-  "state": "Stumps"
+  "state": "In Progress"
  },
  {
   "id": 148030,
@@ -16,19 +16,11 @@
   "state": "Stumps"
  },
  {
-  "id": 167457,
-  "match": "Melbourne Stars vs Adelaide Strikers",
-  "desc": "5th Match",
+  "id": 167467,
+  "match": "Sydney Thunder vs Sydney Sixers",
+  "desc": "6th Match",
   "format": "T20",
-  "start_ist": "2026-12-18 13:45",
-  "state": "Preview"
- },
- {
-  "id": 175473,
-  "match": "Gulf Giants vs Dubai Capitals",
-  "desc": "Qualifier 2",
-  "format": "T20",
-  "start_ist": "2026-12-18 20:00",
+  "start_ist": "2026-12-19 13:45",
   "state": "Preview"
  }
 ]
