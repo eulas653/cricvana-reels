@@ -265,7 +265,7 @@ def fix_mixed_script(s, m):
 
 def validate(s, m, strict=False):
     s = fix_mixed_script(s, m)
-    names = [p["name"] for p in m["players"]]
+    names = [p["name"] for p in m.get("players") or [] if str(p.get("name", "")).strip()]  # 19 Dec: empty players list crashed with 'list index out of range'
     if not m.get("innings"):  # news/preview: no scorecard -> scoreboard scenes are impossible, drop them; stats need real bars
         s["scenes"] = [x for x in s.get("scenes", []) if x.get("type") != "scoreboard" and
                        not (x.get("type") == "stats" and not any(isinstance(b.get("value"), (int, float)) for b in x.get("bars") or []))]
@@ -294,7 +294,7 @@ def validate(s, m, strict=False):
         if x.get("player") and x["player"] not in names:
             sur = x["player"].split()[-1]
             ini = x["player"].strip()[:1].lower()  # 6 Dec: same surname alone is not enough (Mayank Yadav must not become Kuldeep Yadav)
-            x["player"] = next((n for n in names if sur in n and (len(x["player"].split()) == 1 or n[:1].lower() == ini)), "" if x["type"] in ("moment", "twist", "stats") else names[0])
+            x["player"] = next((n for n in names if sur in n and (len(x["player"].split()) == 1 or n[:1].lower() == ini)), "" if x["type"] in ("moment", "twist", "stats") or not names else names[0])
     assert len(sc[0]["narration"].split()) <= 24, "hook too long"
     words = sum(len(x["narration"].split()) for x in sc)
     assert 140 <= words <= 360, f"narration words {words}"  # target 230-320; floor lowered 3 Dec so a short script never kills the daily reel
@@ -308,7 +308,7 @@ def validate(s, m, strict=False):
             if t.lower() not in [x.lower() for x in tags]: tags.insert(0, t)
         s["hashtags"] = tags[:4]
     s.setdefault("thumb", {}).setdefault("big", sc[0].get("headline", ""))
-    if s["thumb"].get("player") not in names: s["thumb"]["player"] = names[0]
+    if s["thumb"].get("player") not in names: s["thumb"]["player"] = names[0] if names else ""
     return s
 
 
