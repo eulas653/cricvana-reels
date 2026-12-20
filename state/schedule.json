@@ -8,27 +8,11 @@
   "state": "Stumps"
  },
  {
-  "id": 148030,
-  "match": "England vs South Africa",
-  "desc": "1st Test",
-  "format": "TEST",
-  "start_ist": "2026-12-17 13:30",
-  "state": "Stumps"
- },
- {
-  "id": 167471,
-  "match": "Perth Scorchers vs Hobart Hurricanes",
-  "desc": "7th Match",
+  "id": 167481,
+  "match": "Melbourne Stars vs Brisbane Heat",
+  "desc": "8th Match",
   "format": "T20",
-  "start_ist": "2026-12-20 13:45",
-  "state": "Preview"
- },
- {
-  "id": 175480,
-  "match": "Abu Dhabi Knight Riders vs Gulf Giants",
-  "desc": "Final",
-  "format": "T20",
-  "start_ist": "2026-12-20 20:00",
+  "start_ist": "2026-12-21 13:45",
   "state": "Preview"
  }
 ]
