@@ -525,5 +525,25 @@
    "captionStyle": 0,
    "whoosh": 0
   }
+ },
+ {
+  "date": "2026-12-25 02:20",
+  "key": "news-141427",
+  "match": "NEWS: Kishan’s valiance, Arshdeep’s early strikes seal series for India",
+  "story_id": 141427,
+  "mode": "news",
+  "title": "🚨 ताज़ा खबर: Ishan Kishan की 82, Arshdeep Singh ने किया बड़ा झटका!",
+  "hook": "Ishan Kishan ने 82 से सीरीज़ सील, Arshdeep के early wickets!",
+  "images": [
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1152457/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1152457/i.jpg"
+  ],
+  "look": {
+   "hue": 90,
+   "variant": 1,
+   "grade": 2,
+   "captionStyle": 1,
+   "whoosh": 2
+  }
  }
 ]
