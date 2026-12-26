@@ -565,5 +565,25 @@
    "captionStyle": 0,
    "whoosh": 0
   }
+ },
+ {
+  "date": "2026-12-27 02:31",
+  "key": "news-141434",
+  "match": "NEWS: Shreyas Iyer's short-ball troubles in focus as India eye series sweep",
+  "story_id": 141434,
+  "mode": "news",
+  "title": "Shreyas Iyer का संघर्ष, लेकिन bench की परीक्षा! 🔥",
+  "hook": "Shreyas Iyer की शॉर्ट‑बॉल समस्या, लेकिन bench का मौका भी बड़ा सवाल!",
+  "images": [
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1200132/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1200132/i.jpg"
+  ],
+  "look": {
+   "hue": 0,
+   "variant": 1,
+   "grade": 2,
+   "captionStyle": 2,
+   "whoosh": 2
+  }
  }
 ]
