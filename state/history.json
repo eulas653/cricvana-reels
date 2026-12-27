@@ -585,5 +585,25 @@
    "captionStyle": 2,
    "whoosh": 2
   }
+ },
+ {
+  "date": "2026-12-28 02:46",
+  "key": "news-141449",
+  "match": "NEWS: India prevail in run-fest despite Shanaka, Wickramasinghe's spirited fight",
+  "story_id": 141449,
+  "mode": "news",
+  "title": "🚨 Sooryavanshi की 100th six, India ने 17‑run से जीती!",
+  "hook": "पहली गेंद पर ही 100वीं six—India की जीत तय थी या नहीं?",
+  "images": [
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1200833/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1200833/i.jpg"
+  ],
+  "look": {
+   "hue": 200,
+   "variant": 2,
+   "grade": 0,
+   "captionStyle": 1,
+   "whoosh": 0
+  }
  }
 ]
