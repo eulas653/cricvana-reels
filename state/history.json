@@ -605,5 +605,26 @@
    "captionStyle": 1,
    "whoosh": 0
   }
+ },
+ {
+  "date": "2026-12-29 02:18",
+  "key": "news-141458",
+  "match": "NEWS: Ben Langley named Head of Sports Science and Medicine at BCCI CoE",
+  "story_id": 141458,
+  "mode": "news",
+  "title": "🚨 Ben Langley की बड़ी नियुक्ति, भारत के विज्ञान विभाग में नया चेहरा!",
+  "hook": "Ben Langley का हेड बनने का फैसला, लेकिन कौन छोड़ा?",
+  "images": [
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1201023/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1200874/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1201023/i.jpg"
+  ],
+  "look": {
+   "hue": 35,
+   "variant": 1,
+   "grade": 1,
+   "captionStyle": 2,
+   "whoosh": 2
+  }
  }
 ]
