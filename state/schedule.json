@@ -8,19 +8,11 @@
   "state": "Stumps"
  },
  {
-  "id": 148041,
-  "match": "South Africa vs England",
-  "desc": "2nd Test",
-  "format": "TEST",
-  "start_ist": "2026-12-26 13:30",
-  "state": "Stumps"
- },
- {
-  "id": 167541,
-  "match": "Hobart Hurricanes vs Melbourne Stars",
-  "desc": "16th Match",
+  "id": 167550,
+  "match": "Perth Scorchers vs Sydney Thunder",
+  "desc": "17th Match",
   "format": "T20",
-  "start_ist": "2026-12-29 13:45",
+  "start_ist": "2026-12-30 13:45",
   "state": "Preview"
  }
 ]

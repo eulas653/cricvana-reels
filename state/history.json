@@ -626,5 +626,24 @@
    "captionStyle": 2,
    "whoosh": 2
   }
+ },
+ {
+  "date": "2026-12-30 02:43",
+  "key": "news-141415",
+  "match": "NEWS: Naman Dhir fined for send-off to Kamindu Mendis in Rajkot",
+  "story_id": 141415,
+  "mode": "news",
+  "title": "🚨 Naman Dhir पर भारी दंड, क्या टीम को सजा चाहिए?",
+  "hook": "Naman Dhir पर भारी दंड, लेकिन क्या यह टीम को हानि पहुँचा सकता है?",
+  "images": [
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1152053/i.jpg"
+  ],
+  "look": {
+   "hue": 90,
+   "variant": 2,
+   "grade": 2,
+   "captionStyle": 0,
+   "whoosh": 0
+  }
  }
 ]
