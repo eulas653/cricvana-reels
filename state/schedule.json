@@ -1,18 +1,10 @@
 [
  {
-  "id": 151239,
-  "match": "Australia vs New Zealand",
-  "desc": "3rd Test",
-  "format": "TEST",
-  "start_ist": "2026-12-26 05:00",
-  "state": "Stumps"
- },
- {
-  "id": 167550,
-  "match": "Perth Scorchers vs Sydney Thunder",
-  "desc": "17th Match",
+  "id": 167557,
+  "match": "Adelaide Strikers vs Melbourne Stars",
+  "desc": "18th Match",
   "format": "T20",
-  "start_ist": "2026-12-30 13:45",
+  "start_ist": "2026-12-31 13:45",
   "state": "Preview"
  }
 ]
