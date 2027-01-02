@@ -686,5 +686,25 @@
    "captionStyle": 2,
    "whoosh": 1
   }
+ },
+ {
+  "date": "2027-01-02 07:37",
+  "key": "news-141479",
+  "match": "NEWS: Tommy Simsek appointed head physiotherapist of Indian men's team",
+  "story_id": 141479,
+  "mode": "news",
+  "title": "🚨 बड़ी बदलाव! BCCI ने CSK के 18 साल के physio को Team India का बनाया! 🔥",
+  "hook": "ताज़ा खबर... BCCI ने बड़ा बदलाव किया है। CSK के 18 साल के physio अब Team India के?",
+  "images": [
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1201432/i.jpg",
+   "https://static.cricbuzz.com/a/img/v1/1080x608/i1/c1201300/i.jpg"
+  ],
+  "look": {
+   "hue": 90,
+   "variant": 0,
+   "grade": 3,
+   "captionStyle": 1,
+   "whoosh": 3
+  }
  }
 ]
